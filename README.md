@@ -24,7 +24,7 @@ The programme spans physics, mathematics, chemistry, thermodynamics, biology, ge
 - **HF-CHEM:** generic deterministic mass-action reaction-network integrator.
 - **HF-THERMO:** lumped open-system thermal energy-balance primitive.
 - **HF-CORE:** provenance metadata primitive for units, biological scale and evidence class.
-- Programme charter, multiscale architecture, research workstreams, AI strategy, evidence policy and neuroscience research plan.
+- Research charter, multiscale architecture, research workstreams, AI strategy, evidence policy, experiment protocols and reproducibility guidance.
 
 These new modules are deliberately small and auditable. They are not yet coupled into a full organism simulation.
 
@@ -38,7 +38,7 @@ pip install -r requirements.txt
 uvicorn backend.main:app --reload
 ```
 
-Open http://127.0.0.1:8000. The interactive API documentation is at http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8000. Interactive API documentation is at http://127.0.0.1:8000/docs.
 
 ## Run the desktop shell
 
@@ -71,7 +71,11 @@ GitHub Actions compiles Python and runs the test suite. Software tests verify co
 
 HF-DOB 0.3 is a software and computational research prototype, not a validated human digital twin. The neural module is parameterised for the classical squid giant axon. It does not model human neuronal diversity, synapses, circuits, memory, reasoning, cognition or consciousness. The chemical module requires curated reaction networks and sourced parameters. The thermal module is a single-compartment physical primitive, not human thermoregulation. The cardiovascular module is a steady-state approximation, not a patient-specific model.
 
-No result should be used for diagnosis, treatment, clinical decisions or prediction of an individual's health. A passing software test is not physiological validation. Independent benchmarking, uncertainty analysis, expert review and external validation are outstanding for the new modules. See [implementation status](docs/IMPLEMENTATION_STATUS_0_3.md), [validation policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md), [research governance](docs/RESEARCH_GOVERNANCE.md) and [data provenance template](docs/DATA_PROVENANCE_TEMPLATE.md).
+No result should be used for diagnosis, treatment, clinical decisions or prediction of an individual's health. A passing software test is not physiological validation. Independent benchmarking, uncertainty analysis, expert review and external validation remain outstanding for the new modules. See [implementation status](docs/IMPLEMENTATION_STATUS_0_3.md), [validation policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md), [research governance](docs/RESEARCH_GOVERNANCE.md) and [data provenance template](docs/DATA_PROVENANCE_TEMPLATE.md).
+
+## Research operations
+
+The repository includes a scoping-review protocol, research question register, project governance, risk register, reproducibility standard, experiment-record template, E01 numerical reproduction protocol, human-neuron benchmark outline and publication strategy. These are planning artefacts; they do not indicate that reviews, dataset curation or independent validations are already complete.
 
 ## Next research milestones
 
