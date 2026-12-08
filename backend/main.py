@@ -1,31 +1,38 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import CardiovascularRequest, SimulationRequest
+from .schemas import (
+    CardiovascularRequest,
+    EnergyBalanceRequest,
+    HodgkinHuxleyRequest,
+    MassActionRequest,
+    SimulationRequest,
+)
 from .simulation import run_wright_fisher_demo
 from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
+from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_huxley
+from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_balance
+from .chemistry.mass_action import ReactionNetwork, simulate_mass_action
 
 STATIC = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(
     title="HOMO FUTURUS HF-DOB",
-    version="0.2.0",
-    description="Evidence-aware research software prototype.",
+    version="0.3.0",
+    description=(
+        "Multiscale computational research prototype. Neural, chemical and "
+        "thermodynamic endpoints are foundational research models, not a validated human digital twin."
+    ),
 )
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 @app.get("/api/health")
 def health():
-    return {
-        "status": "ok",
-        "project": "HOMO FUTURUS",
-        "module": "HF-DOB",
-        "version": "0.2.0",
-    }
+    return {"status": "ok", "project": "HOMO FUTURUS", "module": "HF-DOB", "version": "0.3.0"}
 
 
 @app.get("/api/reference-organism")
@@ -35,18 +42,8 @@ def reference_organism():
         "label": "Modern Homo sapiens reference",
         "status": "reference_profile_scaffold",
         "species": "Homo sapiens",
-        "note": (
-            "Not a complete individual genome, anatomical reconstruction, "
-            "or clinical digital twin."
-        ),
-        "systems": [
-            "genome",
-            "molecular networks",
-            "cells and tissues",
-            "anatomy",
-            "physiology",
-            "environment",
-        ],
+        "note": "Not a complete individual genome, anatomical reconstruction, or clinical digital twin.",
+        "systems": ["genome", "molecular networks", "cells and tissues", "anatomy", "brain and nervous system", "physiology", "environment"],
     }
 
 
@@ -70,11 +67,48 @@ def simulate(request: SimulationRequest):
 
 @app.post("/api/cardiovascular")
 def cardiovascular(request: CardiovascularRequest):
-    inputs = CardiovascularInputs(**request.model_dump())
-    return calculate_cardiovascular_state(inputs)
+    try:
+        return calculate_cardiovascular_state(CardiovascularInputs(**request.model_dump()))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/neuroscience/hodgkin-huxley")
+def neuroscience_hodgkin_huxley(request: HodgkinHuxleyRequest):
+    try:
+        return simulate_hodgkin_huxley(HodgkinHuxleyConfig(**request.model_dump()))
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/thermodynamics/energy-balance")
+def thermodynamics_energy_balance(request: EnergyBalanceRequest):
+    try:
+        return simulate_energy_balance(EnergyBalanceInputs(**request.model_dump()))
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/chemistry/mass-action")
+def chemistry_mass_action(request: MassActionRequest):
+    try:
+        network = ReactionNetwork(
+            species=tuple(request.species),
+            stoichiometry=tuple(tuple(row) for row in request.stoichiometry),
+            reactant_orders=tuple(tuple(row) for row in request.reactant_orders),
+            rate_constants=tuple(request.rate_constants),
+        )
+        return simulate_mass_action(
+            network,
+            tuple(request.initial_concentrations_mol_l),
+            duration_s=request.duration_s,
+            dt_s=request.dt_s,
+            sample_every=request.sample_every,
+        )
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/")
-
 def index():
     return FileResponse(STATIC / "index.html")
