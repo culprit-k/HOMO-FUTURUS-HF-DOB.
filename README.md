@@ -1,18 +1,23 @@
-# HOMO FUTURUS — HF-DOB 0.1
+# HOMO FUTURUS — HF-DOB 0.2
 
-Hybrid Digital Organism Builder prototype.
+**Digital Organism Builder:** an evidence-aware, multiscale computational research prototype for modelling selected aspects of human biology and conditional human-descended evolutionary scenarios.
 
-## What this prototype does
-- Provides a modern *Homo sapiens* reference-profile scaffold.
-- Represents a separate simulated descendant population.
-- Runs a seeded, simplified Wright–Fisher-style single-allele simulation.
-- Visualises the reference anatomy and abstract molecular motifs.
-- Runs in a browser or an optional desktop shell.
+## Current capabilities
 
-## Scientific limitations
-This is not a validated digital human, clinical model, complete evolutionary simulator, or prediction of future human anatomy. The simulated allele is abstract, the selection parameter is illustrative, and the displayed trait index is synthetic with no biological units. The anatomical graphic is an interface illustration, not a functional anatomical model.
+### HF-DOB 0.1 foundation
+- Modern *Homo sapiens* reference-profile scaffold.
+- Separate abstract simulated-descendant population.
+- Seeded, simplified Wright–Fisher-style single-allele simulation.
+- Browser interface and optional desktop shell.
+
+### HF-DOB 0.2 cardiovascular subsystem
+- Interactive inputs for heart rate, stroke volume, systemic vascular resistance, central venous pressure and arterial compliance.
+- Calculated cardiac output, mean arterial pressure, approximate pulse pressure and rough systolic/diastolic estimates.
+- Explicit equations, units, warnings, assumptions and limitations.
+- Automated tests for arithmetic, input validation and selected directional relationships.
 
 ## Run as web app
+
 ```bash
 python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
@@ -20,25 +25,41 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn backend.main:app --reload
 ```
+
 Open http://127.0.0.1:8000
 
 ## Run as desktop app
+
 ```bash
 pip install -r requirements-desktop.txt
 python desktop.py
 ```
-The desktop shell uses pywebview and the same local FastAPI application.
 
 ## Tests
+
 ```bash
 pip install -r requirements-dev.txt
 pytest
 ```
 
-## Next gates
-- 0.2: integrate one documented physiological subsystem and validate it against an independent benchmark.
-- 0.3: add selected molecular/cellular models with provenance and units.
-- 0.4: connect validated inherited parameters to validated organism-level traits.
-- 0.5: simulate multiple populations and lineage scenarios with uncertainty analysis.
+## API endpoints
 
-Never promote an illustrative module to evidence-backed status without source provenance, tests and independent validation.
+- `GET /api/health`
+- `GET /api/reference-organism`
+- `POST /api/simulate`
+- `POST /api/cardiovascular`
+
+## Scientific status and intended use
+
+HF-DOB 0.2 is a software and physiology teaching/research prototype. Its cardiovascular subsystem is a steady-state lumped-parameter approximation, not a validated patient-specific digital twin. Estimated SBP/DBP are especially simplified. It is not for diagnosis, treatment, clinical decision-making or prediction of an individual's health.
+
+Passing software tests verifies implementation behaviour against stated equations; it does not establish physiological validity. Independent benchmarking, external validation, uncertainty analysis and model review remain outstanding. See [the cardiovascular model specification](docs/CARDIOVASCULAR_MODEL.md), [validation plan](docs/VALIDATION_PLAN.md) and [development roadmap](docs/ROADMAP.md).
+
+## Roadmap
+
+- **0.3:** respiratory and renal subsystems with explicit physiological coupling.
+- **0.4:** provenance-linked molecular and cellular integration.
+- **0.5:** multi-individual population and evolutionary simulation.
+- **1.0:** integrated, reproducible research environment after independent validation gates.
+
+Never promote an illustrative module to evidence-backed status without source provenance, documented assumptions, tests and independent validation.
