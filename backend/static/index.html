@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOMO FUTURUS | HF-DOB 0.1</title><link rel="stylesheet" href="/static/styles.css">
+</head>
+<body><div class="shell">
+<header><div class="brand"><b>HF</b><div><strong>HOMO FUTURUS</strong><small>DIGITAL ORGANISM BUILDER · 0.1</small></div></div><span class="status">● RESEARCH PROTOTYPE</span></header>
+<main>
+<section class="hero"><div><small>HF-DOB / EXPERIMENTAL WORKSPACE</small><h1>One reference.<br><em>Many possible branches.</em></h1><p>A hybrid anatomical and molecular workspace for studying human biology and conditional evolutionary scenarios.</p></div><label class="pill">● EVIDENCE-AWARE SIMULATION</label></section>
+<section class="grid">
+<article class="panel"><div class="panelhead"><div><small>01 / DIGITAL ORGANISM</small><h2>Reference + descendant branch</h2></div><span class="tag">VISUAL SCAFFOLD</span></div>
+<div class="organism">
+<div class="side left">REFERENCE<br><b>H. sapiens</b></div>
+<svg viewBox="0 0 300 500" role="img" aria-label="Stylised human anatomy with molecular motif">
+<defs><linearGradient id="g"><stop stop-color="#58ded5" stop-opacity=".65"/><stop offset="1" stop-color="#9b8cff" stop-opacity=".4"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<circle cx="150" cy="70" r="42" fill="url(#g)" fill-opacity=".2" stroke="#67e8f9"/>
+<path d="M127 116Q150 105 173 116L193 145 181 222 194 300 177 303 164 235 158 322 174 465 145 465 132 328 119 465 91 465 112 302 118 235 102 303 85 298 102 218 91 151Z" fill="url(#g)" fill-opacity=".15" stroke="#67e8f9" stroke-width="2"/>
+<path d="M119 132Q150 150 181 132M112 183Q150 205 188 183M119 236Q150 251 181 236M150 116V293" fill="none" stroke="#a5f3fc" stroke-width="2"/>
+<path d="M128 140Q150 125 172 140L166 180Q150 194 134 180Z" fill="#fb7185" fill-opacity=".3" stroke="#fb7185"/>
+<path d="M134 205Q150 194 166 205L163 251Q150 262 137 251Z" fill="#a78bfa" fill-opacity=".3" stroke="#a78bfa"/>
+<path d="M208 122C240 145 240 170 208 193S176 241 208 264M208 122C176 145 176 170 208 193S240 241 208 264" fill="none" stroke="#a78bfa" stroke-width="2"/>
+<path d="M195 133H221M185 158H231M185 182H231M185 206H231M195 230H221" stroke="#a78bfa"/>
+<g fill="#67e8f9" filter="url(#glow)"><circle cx="150" cy="70" r="5"/><circle cx="150" cy="155" r="5"/><circle cx="150" cy="225" r="5"/><circle cx="112" cy="184" r="5"/><circle cx="188" cy="184" r="5"/></g>
+</svg><div class="side right">MOLECULAR<br><b>NETWORK</b></div><div class="stagefoot">ANATOMICAL SILHOUETTE + ABSTRACT MOLECULAR LAYER</div></div>
+<div class="legend"><span>● Structural scaffold</span><span>● Organ placeholders</span><span>● Molecular motif</span></div>
+<div class="notice">Illustrative visual only. Organ shapes and molecular motifs are not anatomical or molecular measurements.</div></article>
+<article class="panel"><small>02 / MODEL REGISTRY</small><h2>Organism profiles</h2>
+<div class="profile active"><b>H</b><div><strong>Modern Homo sapiens</strong><small>Reference organism · baseline</small></div><i>REFERENCE</i></div>
+<div class="profile"><b class="violet">↗</b><div><strong>Simulated descendant</strong><small>Abstract population · scenario branch</small></div><i class="hypo">SIMULATED</i></div>
+<hr><small>BIOLOGICAL LAYERS</small>
+<ul class="layers"><li>Genome & inheritance <i>DEMO</i></li><li>Molecular networks <i>PLANNED</i></li><li>Cells & tissues <i>PLANNED</i></li><li>Anatomy <i>VISUAL ONLY</i></li><li>Organ physiology <i>PLANNED</i></li><li>Environment & evolution <i>DEMO</i></li></ul>
+</article></section>
+<section class="panel experiment"><small>03 / HF-CORE SIMULATION</small><h2>Population evolution experiment</h2><p>Explore how an abstract inherited allele changes under a simplified stochastic model.</p>
+<div class="controls">
+<label>Population size <output id="popOut">500</output><input id="population" type="range" min="50" max="5000" step="50" value="500"></label>
+<label>Generations <output id="genOut">100</output><input id="generations" type="range" min="10" max="500" step="10" value="100"></label>
+<label>Initial allele frequency <output id="freqOut">0.10</output><input id="frequency" type="range" min="1" max="99" value="10"></label>
+<label>Selection coefficient <output id="selOut">0.010</output><input id="selection" type="range" min="-10" max="10" value="1"></label>
+<label>Random seed<input id="seed" type="number" value="42" min="0" max="4294967295"></label>
+<label>Scenario name<input id="scenario" type="text" value="Illustrative isolated population" maxlength="80"></label>
+</div><button id="run">Run simulation ↗</button><span id="status">Engine initialising…</span>
+<div id="results" hidden><div class="metrics"><div>FINAL FREQUENCY<b id="final">—</b></div><div>START FREQUENCY<b id="start">—</b></div><div>GENERATIONS<b id="total">—</b></div><div>RANDOM SEED<b id="seedResult">—</b></div></div>
+<h3>ALLELE FREQUENCY THROUGH TIME</h3><canvas id="chart" width="1000" height="300"></canvas><div class="notice" id="notice"></div><details><summary>Model assumptions and limitations</summary><ul id="limits"></ul></details></div>
+</section>
+<section class="grid bottom"><article class="panel"><small>04 / EVIDENCE STATUS</small><h2>Know what the model knows</h2><p>🔵 Reference context — species-level scaffold, not a complete individual model.</p><p>🟢 Population trajectory — generated by the stated stochastic model.</p><p>🟣 Future organism traits — not predicted or validated in 0.1.</p></article><article class="panel"><small>05 / NEXT DEVELOPMENT GATE</small><h2>HF-DOB 0.2</h2><p>Add one documented physiological subsystem, with equations, units, parameter provenance, numerical tests and an independent benchmark.</p><div class="tag">NEXT: VALIDATED PHYSIOLOGY MODULE</div></article></section>
+</main><footer>HOMO FUTURUS · HF-DOB 0.1 <b>NOT FOR CLINICAL USE</b></footer></div><script src="/static/app.js"></script></body></html>
