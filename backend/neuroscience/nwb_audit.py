@@ -1,0 +1,359 @@
+"""Provenance-first metadata and bounded signal QC for NWB intracellular ephys."""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
+import hashlib
+import math
+from pathlib import Path
+from typing import Any, Callable, Iterator
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class DandisetProvenance:
+    dandiset_id: str
+    version: str
+    version_doi: str
+    license: str = "not_recorded"
+    access_information: str = "not_recorded"
+
+    def validate(self) -> None:
+        if not self.dandiset_id.strip() or not self.version.strip():
+            raise ValueError("Dandiset ID and version are required")
+        if not self.version_doi.startswith("https://doi.org/"):
+            raise ValueError("version_doi must be a DOI URL")
+
+
+@dataclass(frozen=True)
+class NWBAuditConfig:
+    scan_signal_data: bool = False
+    max_sample_points: int = 10000
+
+    def validate(self) -> None:
+        if not 100 <= self.max_sample_points <= 100000:
+            raise ValueError("max_sample_points must be between 100 and 100000")
+
+
+@contextmanager
+def _pynwb_opener(path: Path) -> Iterator[Any]:
+    try:
+        from pynwb import NWBHDF5IO
+    except ImportError as exc:
+        raise RuntimeError(
+            "PyNWB is required. Install requirements-neurodata.txt."
+        ) from exc
+    with NWBHDF5IO(str(path), mode="r", load_namespaces=True) as io:
+        yield io.read()
+
+
+def _text(value: Any) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    result = str(value).strip()
+    return result or None
+
+
+def _values(container: Any) -> list[Any]:
+    method = getattr(container, "values", None)
+    if not callable(method):
+        return []
+    try:
+        return list(method())
+    except (TypeError, ValueError):
+        return []
+
+
+def _series_type(series: Any) -> str:
+    return _text(getattr(series, "neurodata_type", None)) or type(series).__name__
+
+
+def _category(series: Any) -> str | None:
+    kind = f"{_series_type(series)} {type(series).__name__}".lower()
+    for marker, category in (
+        ("currentclampstimulusseries", "current_clamp_stimulus"),
+        ("currentclampseries", "current_clamp_response"),
+        ("voltageclampstimulusseries", "voltage_clamp_stimulus"),
+        ("voltageclampseries", "voltage_clamp_response"),
+    ):
+        if marker in kind:
+            return category
+    if "patchclampseries" in kind:
+        return "unclassified_patch_clamp"
+    return None
+
+
+def _timebase(series: Any, sample_count: int) -> dict[str, Any]:
+    rate = getattr(series, "rate", None)
+    start = getattr(series, "starting_time", None)
+    timestamps = getattr(series, "timestamps", None)
+    sampling_rate = duration = None
+    source = None
+    try:
+        if rate is not None and math.isfinite(float(rate)) and float(rate) > 0:
+            sampling_rate = float(rate)
+            duration = max(0, sample_count - 1) / sampling_rate if sample_count else None
+            source = "starting_time_and_rate"
+        elif timestamps is not None:
+            ts = np.asarray(timestamps[:min(sample_count, 1000)], dtype=float)
+            ts = ts[np.isfinite(ts)]
+            if ts.size >= 2:
+                positive = np.diff(ts)
+                positive = positive[positive > 0]
+                if positive.size:
+                    sampling_rate = float(1.0 / np.median(positive))
+                duration = float(ts[-1] - ts[0])
+                source = "explicit_timestamps"
+    except (TypeError, ValueError, OverflowError, IndexError):
+        pass
+    try:
+        start_value = float(start) if start is not None else None
+        if start_value is not None and not math.isfinite(start_value):
+            start_value = None
+    except (TypeError, ValueError):
+        start_value = None
+    return {
+        "sampling_rate_hz": sampling_rate,
+        "duration_s": duration,
+        "starting_time_s": start_value,
+        "timebase_source": source,
+    }
+
+
+def _electrode(series: Any) -> dict[str, Any] | None:
+    electrode = getattr(series, "electrode", None)
+    if electrode is None:
+        return None
+    fields = (
+        "name", "description", "location", "cell_id", "seal", "slice",
+        "resistance", "initial_access_resistance", "filtering",
+    )
+    result = {field: _text(getattr(electrode, field, None)) for field in fields}
+    return {key: value for key, value in result.items() if value is not None}
+
+
+def _sample_qc(data: Any, max_points: int) -> dict[str, Any]:
+    shape = getattr(data, "shape", None)
+    if shape is None:
+        shape = np.asarray(data).shape
+    sample_count = int(shape[0]) if len(shape) else 0
+    stride = max(1, int(math.ceil(sample_count / max_points)))
+    sample = np.asarray(data[::stride], dtype=float).reshape(-1)
+    sample = sample[:max_points]
+    finite = sample[np.isfinite(sample)]
+    if finite.size == 0:
+        return {
+            "sampled_points": int(sample.size),
+            "finite_fraction": 0.0 if sample.size else None,
+            "minimum": None, "maximum": None, "mean": None,
+            "standard_deviation": None, "fraction_equal_to_first": None,
+        }
+    first = finite[0]
+    tolerance = max(1e-12, abs(float(first)) * 1e-9)
+    return {
+        "sampled_points": int(sample.size),
+        "finite_fraction": float(finite.size / sample.size) if sample.size else None,
+        "minimum": float(np.min(finite)),
+        "maximum": float(np.max(finite)),
+        "mean": float(np.mean(finite)),
+        "standard_deviation": float(np.std(finite)),
+        "fraction_equal_to_first": float(np.mean(np.abs(finite - first) <= tolerance)),
+    }
+
+
+def _identifier(value: Any) -> int | float | str | None:
+    if value is None:
+        return None
+    if isinstance(value, (int, np.integer)):
+        return int(value)
+    if isinstance(value, (float, np.floating)):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    return _text(value)
+
+
+def _series_record(series: Any, role: str, config: NWBAuditConfig) -> dict[str, Any] | None:
+    category = _category(series)
+    if category is None:
+        return None
+    data = getattr(series, "data", None)
+    shape = getattr(data, "shape", None) if data is not None else None
+    if shape is None and data is not None:
+        shape = np.asarray(data).shape
+    shape = tuple(int(value) for value in shape) if shape is not None else ()
+    record = {
+        "name": _text(getattr(series, "name", None)),
+        "category": category,
+        "neurodata_type": _series_type(series),
+        "unit": _text(getattr(series, "unit", None)),
+        "sweep_number": _identifier(getattr(series, "sweep_number", None)),
+        "stimulus_description": _text(getattr(series, "stimulus_description", None)),
+        "data_shape": list(shape),
+        "sample_count": shape[0] if shape else 0,
+        "timebase": _timebase(series, shape[0] if shape else 0),
+        "electrode": _electrode(series),
+        "container": role,
+    }
+    for field in ("conversion", "offset", "gain"):
+        value = getattr(series, field, None)
+        try:
+            value = float(value) if value is not None else None
+            if value is not None and not math.isfinite(value):
+                value = None
+        except (TypeError, ValueError):
+            value = None
+        if value is not None:
+            record[field] = value
+    if config.scan_signal_data and data is not None:
+        record["sample_qc"] = _sample_qc(data, config.max_sample_points)
+    return record
+
+
+def _subject(nwbfile: Any) -> dict[str, Any]:
+    subject = getattr(nwbfile, "subject", None)
+    if subject is None:
+        return {}
+    fields = ("subject_id", "species", "sex", "age", "description", "genotype", "strain")
+    result = {field: _text(getattr(subject, field, None)) for field in fields}
+    return {key: value for key, value in result.items() if value is not None}
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def inspect_nwb_file(
+    path: str | Path,
+    provenance: DandisetProvenance,
+    config: NWBAuditConfig | None = None,
+    opener: Callable[[Path], Any] | None = None,
+    asset_id: str | None = None,
+) -> dict[str, Any]:
+    """Inspect one NWB asset. The opener seam enables synthetic unit tests."""
+    provenance.validate()
+    config = config or NWBAuditConfig()
+    config.validate()
+    source = Path(path)
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    with (opener or _pynwb_opener)(source) as nwbfile:
+        subject = _subject(nwbfile)
+        series = []
+        for role in ("acquisition", "stimulus"):
+            for item in _values(getattr(nwbfile, role, None)):
+                record = _series_record(item, role, config)
+                if record is not None:
+                    series.append(record)
+        nwb_version = _text(getattr(nwbfile, "nwb_version", None))
+        identifier = _text(getattr(nwbfile, "identifier", None))
+        session_id = _text(getattr(nwbfile, "session_id", None))
+
+    response_sweeps = {
+        item["sweep_number"] for item in series
+        if item["category"] == "current_clamp_response" and item["sweep_number"] is not None
+    }
+    stimulus_sweeps = {
+        item["sweep_number"] for item in series
+        if item["category"] == "current_clamp_stimulus" and item["sweep_number"] is not None
+    }
+    response_count = sum(item["category"] == "current_clamp_response" for item in series)
+    stimulus_count = sum(item["category"] == "current_clamp_stimulus" for item in series)
+    flags = []
+    if not subject.get("subject_id"):
+        flags.append("MISSING_SUBJECT_ID")
+    species = (subject.get("species") or "").lower()
+    if "homo sapiens" not in species and "human" not in species:
+        flags.append("SUBJECT_SPECIES_NOT_EXPLICITLY_HUMAN")
+    if not response_count:
+        flags.append("NO_CURRENT_CLAMP_RESPONSE")
+    if not stimulus_count:
+        flags.append("NO_CURRENT_CLAMP_STIMULUS")
+    matched = sorted(response_sweeps.intersection(stimulus_sweeps))
+    if response_count and stimulus_count and not matched:
+        flags.append("NO_MATCHED_CURRENT_CLAMP_SWEEP_IDS")
+    responses = [item for item in series if item["category"] == "current_clamp_response"]
+    if responses and any(not item.get("unit") for item in responses):
+        flags.append("CURRENT_CLAMP_RESPONSE_UNIT_MISSING")
+    if responses and any(item["timebase"]["sampling_rate_hz"] is None for item in responses):
+        flags.append("CURRENT_CLAMP_RESPONSE_TIMEBASE_UNRESOLVED")
+
+    return {
+        "schema_version": "hf_neuro_nwb_audit_0.1",
+        "analysis_status": "bounded_signal_qc" if config.scan_signal_data else "metadata_only",
+        "evidence_class": "measured_source_file_metadata_and_signal_samples" if config.scan_signal_data else "measured_source_file_metadata_only",
+        "dataset": asdict(provenance),
+        "source_file": {
+            "dandi_asset_id": asset_id,
+            "file_name": source.name,
+            "size_bytes": source.stat().st_size,
+            "sha256": _sha256(source),
+            "raw_file_modified": False,
+        },
+        "nwb": {"version": nwb_version, "identifier": identifier, "session_id": session_id},
+        "subject": subject,
+        "series": series,
+        "summary": {
+            "intracellular_series_count": len(series),
+            "current_clamp_response_count": response_count,
+            "current_clamp_stimulus_count": stimulus_count,
+            "voltage_clamp_response_count": sum(item["category"] == "voltage_clamp_response" for item in series),
+            "voltage_clamp_stimulus_count": sum(item["category"] == "voltage_clamp_stimulus" for item in series),
+            "matched_current_clamp_sweep_ids": matched,
+        },
+        "qc": {"flags": flags, "status": "requires_manual_review", "not_an_eligibility_or_exclusion_decision": True},
+        "limitations": [
+            "Metadata and optional bounded samples are inventoried; this tool does not fit neuronal models.",
+            "QC flags are screening prompts, not validated electrophysiology exclusion criteria.",
+            "No donor de-identification, consent determination, cell-type assignment or anatomical inference is performed.",
+            "Explicit timestamps are summarised from a bounded prefix; inspect the complete timebase before analysis.",
+            "Bounded signal summaries are not a substitute for full-resolution QC.",
+        ],
+    }
+
+
+def audit_many_nwb_files(
+    paths: list[str | Path],
+    provenance: DandisetProvenance,
+    config: NWBAuditConfig | None = None,
+    opener: Callable[[Path], Any] | None = None,
+    asset_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    """Audit a group of files and retain per-file failures in the output."""
+    provenance.validate()
+    config = config or NWBAuditConfig()
+    config.validate()
+    if asset_ids is not None and len(asset_ids) != len(paths):
+        raise ValueError("asset_ids must contain exactly one ID per input path")
+    records = []
+    failures = []
+    for index, path in enumerate(paths):
+        try:
+            asset_id = asset_ids[index] if asset_ids is not None else None
+            records.append(inspect_nwb_file(path, provenance, config, opener, asset_id))
+        except Exception as exc:
+            failures.append({
+                "file_name": Path(path).name,
+                "error_type": type(exc).__name__,
+                "message": str(exc),
+            })
+    subjects = [item["subject"].get("subject_id") for item in records]
+    unique = sorted({item for item in subjects if item})
+    return {
+        "schema_version": "hf_neuro_nwb_audit_collection_0.1",
+        "dataset": asdict(provenance),
+        "file_count_requested": len(paths),
+        "file_count_inspected": len(records),
+        "file_count_failed": len(failures),
+        "unique_subject_ids_observed": unique,
+        "unique_subject_count_observed": len(unique),
+        "records": records,
+        "failures": failures,
+        "warning": "Observed subject IDs are counts from inspected assets only, not cohort participant counts or independence evidence.",
+    }
