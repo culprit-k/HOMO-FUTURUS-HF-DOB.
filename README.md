@@ -42,6 +42,10 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+## Continuous integration
+
+GitHub Actions compiles the Python modules and runs the automated test suite on pushes and pull requests to `main`.
+
 ## API endpoints
 
 - `GET /api/health`
@@ -53,7 +57,7 @@ pytest
 
 HF-DOB 0.2 is a software and physiology teaching/research prototype. Its cardiovascular subsystem is a steady-state lumped-parameter approximation, not a validated patient-specific digital twin. Estimated SBP/DBP are especially simplified. It is not for diagnosis, treatment, clinical decision-making or prediction of an individual's health.
 
-Passing software tests verifies implementation behaviour against stated equations; it does not establish physiological validity. Independent benchmarking, external validation, uncertainty analysis and model review remain outstanding. See [the cardiovascular model specification](docs/CARDIOVASCULAR_MODEL.md), [validation plan](docs/VALIDATION_PLAN.md) and [development roadmap](docs/ROADMAP.md).
+Passing software tests verifies implementation behaviour against stated equations; it does not establish physiological validity. Independent benchmarking, external validation, uncertainty analysis and model review remain outstanding. See [the cardiovascular model specification](docs/CARDIOVASCULAR_MODEL.md), [validation plan](docs/VALIDATION_PLAN.md), [development roadmap](docs/ROADMAP.md), [research governance](docs/RESEARCH_GOVERNANCE.md) and [data provenance template](docs/DATA_PROVENANCE_TEMPLATE.md).
 
 ## Roadmap
 
