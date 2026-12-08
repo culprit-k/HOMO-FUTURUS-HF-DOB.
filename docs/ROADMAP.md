@@ -1,58 +1,49 @@
-# HOMO FUTURUS / HF-DOB development roadmap
+# HOMO FUTURUS / HF-DOB Roadmap
 
-## Release principles
+## 0.1 — Initial scaffold
+- Reference-organism profile scaffold.
+- Abstract single-allele population simulation.
+- Web and desktop entry points.
 
-- Evidence before visual complexity.
-- Every model variable must have a definition, unit, source and provenance.
-- Distinguish observations, assumptions, fitted parameters, simulated values and speculative scenarios.
-- A passing software test is not biological validation.
-- Do not describe a simulated branch as a new species without evidence of lineage divergence and reproductive isolation.
+## 0.2 — Cardiovascular foundation
+- Transparent steady-state cardiovascular approximation.
+- Explicit equations, units, input ranges, limitations and automated tests.
 
-## HF-DOB 0.1 — scaffold
+## 0.3 — Multidisciplinary architecture and brain-first foundation
+- Programme charter and multiscale interface principles.
+- HF-NEURO classical Hodgkin–Huxley reference module.
+- HF-CHEM generic deterministic mass-action engine.
+- HF-THERMO lumped energy-balance primitive.
+- HF-CORE provenance metadata and research documentation.
+- Neural, chemical and thermodynamic API endpoints.
+- Research workstreams, AI strategy, review protocol and hypothesis register.
 
-- Browser and desktop entry points
-- Reference organism profile scaffold
-- Abstract, seeded single-allele population simulation
-- Basic API, tests and scientific limitations
+## 0.4 — Evidence-backed human neuroscience
+- Benchmark candidate human neuron models against source-linked electrophysiology data.
+- Add synaptic models and plasticity after verification.
+- Reproduce small neural circuits with reproducible reference behaviours.
+- Add modality-specific measurement models for EEG, MEG, fMRI or intracranial data only with suitable assumptions.
 
-## HF-DOB 0.2 — cardiovascular foundation
+## 0.5 — Whole-body physiology and multiscale coupling
+- Respiratory, renal, endocrine, immune, digestive and metabolic subsystems.
+- Neural-autonomic, neuroendocrine and brain–body couplings.
+- Explicit time-scale management and conservation checks.
 
-- Transparent steady-state hemodynamic model
-- HR, SV, SVR, CVP and arterial compliance inputs
-- CO, MAP, pulse pressure and approximate SBP/DBP outputs
-- Interactive parameter controls and output visualisation
-- Equations, units, limitations, tests and validation plan
+## 0.6 — Genetics, molecular systems and AI
+- Curated molecular reaction and gene-regulatory models.
+- Genotype and expression provenance; cautious links to cellular phenotypes.
+- Hybrid AI benchmarks against mechanistic and statistical baselines.
 
-Status: prototype implementation. Independent physiological validation remains outstanding.
+## 0.7 — Spatial and multidimensional simulation
+- Geometry-aware tissue/organ models where equations and data support them.
+- Multiphysics, reaction-diffusion and biomechanics.
 
-## HF-DOB 0.3 — respiratory and renal coupling
+## 0.8 — Population and evolutionary scenarios
+- Multiple simulated individuals and populations.
+- Mutation, recombination, drift, selection, migration, demographic history and environmental assumptions.
+- Uncertainty-aware conditional scenarios.
 
-Proposed modules:
-- Respiratory: ventilation, gas exchange and oxygen transport with clearly stated simplifications.
-- Renal: filtration and fluid/electrolyte balance at a defensible model scale.
-- Explicit interfaces for volume status, acid-base balance and oxygen delivery.
-- Unit-aware state variables and conservation checks.
+## 1.0 — Integrated research environment
+Release only after subsystem-specific benchmarks, independent validation, reproducible provenance, software-quality checks, expert review and clear intended-use limitations.
 
-## HF-DOB 0.4 — molecular and cellular integration
-
-- Curated pathway models (SBML/CellML where appropriate)
-- Provenance-linked molecular parameters
-- Cell/tissue models only where data and validation support them
-- No unsupported direct genotype-to-organ-function claims
-
-## HF-DOB 0.5 — population and evolutionary layer
-
-- Multiple virtual individuals and population structure
-- Mutation, drift, selection, migration and demographic histories
-- Scenario definitions with explicit assumptions
-- Uncertainty intervals and sensitivity analysis
-- Separate evidence-supported and speculative scenario labels
-
-## HF-DOB 1.0 — integrated research environment
-
-Release only after:
-- Reproducible installation and automated CI
-- Versioned datasets and parameter provenance
-- Independent validation reports for each included subsystem
-- Documented model limitations and intended-use statement
-- External review and replication
+The roadmap is a research sequence, not a guarantee of completion dates or results.
