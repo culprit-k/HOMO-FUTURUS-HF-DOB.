@@ -181,3 +181,21 @@ def test_nwb_audit_rejects_invalid_provenance_and_config(tmp_path):
 def test_nwb_audit_requires_existing_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         inspect_nwb_file(tmp_path / "absent.nwb", provenance(), opener=fixture_opener)
+
+
+def test_audit_cli_help_runs_as_documented():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    project_root = Path(__file__).resolve().parents[1]
+    script = project_root / "scripts" / "hf_neuro_nwb_audit.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        cwd=project_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0
+    assert "--dandiset-id" in result.stdout
