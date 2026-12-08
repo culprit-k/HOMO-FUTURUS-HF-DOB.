@@ -1,10 +1,10 @@
-# HOMO FUTURUS — HF-DOB 0.3
+# HOMO FUTURUS — HF-DOB 0.4 research milestone
 
 **Digital Organism Builder:** an evidence-aware multiscale computational research platform for studying human biology, brain function, whole-organism integration and conditional human-descended evolutionary scenarios.
 
 ## Scientific priority
 
-The programme spans physics, mathematics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, evolution and AI. **HF-NEURO (brain and cognitive systems) is the highest-priority scientific workstream**, while the whole organism remains the modelling context. See the [research charter](docs/RESEARCH_CHARTER.md), [systems architecture](docs/SYSTEMS_ARCHITECTURE.md), [HF-NEURO research plan](docs/HF_NEURO_RESEARCH_PLAN.md), [AI strategy](docs/AI_AND_COMPUTATIONAL_STRATEGY.md) and [mathematical/physical framework](docs/MATHEMATICAL_AND_PHYSICAL_FRAMEWORK.md).
+The programme spans physics, mathematics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, evolution and AI. **HF-NEURO (brain and cognitive systems) is the highest-priority scientific workstream**, while the whole organism remains the modelling context.
 
 ## Current capabilities
 
@@ -20,80 +20,73 @@ The programme spans physics, mathematics, chemistry, thermodynamics, biology, ge
 - Explicit equations, units, warnings, assumptions and limitations.
 
 ### HF-DOB 0.3 multidisciplinary foundations
-- **HF-NEURO:** classical single-compartment Hodgkin–Huxley squid giant-axon electrophysiology model using RK4. This is a canonical reference model, not a human neuron.
+- **HF-NEURO:** classical single-compartment Hodgkin–Huxley squid giant-axon reference model using RK4; not a human neuron.
 - **HF-CHEM:** generic deterministic mass-action reaction-network integrator.
 - **HF-THERMO:** lumped open-system thermal energy-balance primitive.
 - **HF-CORE:** provenance metadata primitive for units, biological scale and evidence class.
-- Research charter, multiscale architecture, research workstreams, AI strategy, evidence policy, experiment protocols and reproducibility guidance.
+- Research charter, multiscale architecture, AI strategy, evidence policy, experiment protocols and reproducibility guidance.
 
-These new modules are deliberately small and auditable. They are not yet coupled into a full organism simulation.
+### HF-NEURO N2 software milestone
+- Desk audit of human neuronal Patch-seq DANDI datasets and simulator options.
+- Reproducible donor-grouped benchmark specification.
+- Optional PyNWB ingestion tool for asset checksums, subject metadata, intracellular series, sweep IDs, units, timebase and electrode metadata.
+- Optional bounded descriptive signal QC and JSON/CSV report outputs.
+- Synthetic unit tests for provenance and QC behaviour.
+
+This is a software milestone only. No real DANDI NWB asset has yet been parsed by the project, and there are no human-neuron benchmark results.
+
+## Research documentation
+
+- [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
+- [HF-NEURO benchmark specification](docs/HF_NEURO_N2_BENCHMARK_SPEC.md)
+- [NWB ingestion and QC workflow](docs/HF_NEURO_NWB_INGESTION_QC.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Research charter](docs/RESEARCH_CHARTER.md)
+- [HF-NEURO research plan](docs/HF_NEURO_RESEARCH_PLAN.md)
+- [Systems architecture](docs/SYSTEMS_ARCHITECTURE.md)
+- [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application
 
-```bash
-python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows: .venv\\Scripts\\activate
-pip install -r requirements.txt
-uvicorn backend.main:app --reload
-```
+    python -m venv .venv
+    pip install -r requirements.txt
+    uvicorn backend.main:app --reload
 
-Open http://127.0.0.1:8000 for the original application, http://127.0.0.1:8000/laboratory for the HF-DOB 0.3 research dashboard, and http://127.0.0.1:8000/docs for interactive API documentation.
+Open http://127.0.0.1:8000, the research dashboard at http://127.0.0.1:8000/laboratory, and API documentation at http://127.0.0.1:8000/docs.
 
 ## Run the desktop shell
 
-```bash
-pip install -r requirements-desktop.txt
-python desktop.py
-```
+    pip install -r requirements-desktop.txt
+    python desktop.py
 
-## API endpoints
+## Run tests
 
-- `GET /api/health`
-- `GET /api/reference-organism`
-- `POST /api/simulate`
-- `POST /api/cardiovascular`
-- `POST /api/neuroscience/hodgkin-huxley`
-- `POST /api/chemistry/mass-action`
-- `POST /api/thermodynamics/energy-balance`
+    pip install -r requirements-dev.txt
+    python -m compileall -q backend scripts desktop.py
+    python -m pytest -q
 
-## Tests and continuous integration
+GitHub Actions compiles Python and runs the complete test suite. Software tests verify code behaviour against fixtures and specified equations; they do not establish biological validity.
 
-```bash
-pip install -r requirements-dev.txt
-python -m compileall -q backend desktop.py
-python -m pytest -q
-```
+## Run the HF-NEURO NWB audit (optional)
 
-GitHub Actions compiles Python and runs the test suite. Software tests verify code behaviour against specified equations; they do not establish biological validity.
+PyNWB is optional and is not needed for the main application or normal tests:
 
-## HF-NEURO N2 — next research milestone
+    pip install -r requirements-neurodata.txt
 
-The current milestone is an evidence-first human-neuron benchmark, not a claim that a human neuronal model already exists:
-- [Open human neuronal electrophysiology dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
-- [Reproducible HF-NEURO N2 benchmark specification](docs/HF_NEURO_N2_BENCHMARK_SPEC.md)
+Download an exact DANDI version/asset using the [official DANDI download instructions](https://docs.dandiarchive.org/user-guide-using/accessing-data/downloading/). Check the release status, licence and permitted reuse first. Example candidate asset from DANDI:000228:
 
-The desk audit identifies candidate open DANDI Patch-seq cohorts and simulator options. Raw NWB assets have not yet been downloaded or inspected. Dataset versions, donor overlap, protocol metadata, consent/ethics documentation and usable recording counts must be verified before fitting. The current squid-axon model remains a reference-only model and must not be scored as a human neuron.
+    dandi download https://api.dandiarchive.org/api/dandisets/000228/versions/0.260829.2040/assets/3b989677-8749-4aaa-b32a-f6006b12a697/download/
+
+Then provide the downloaded local path, exact version and asset UUID:
+
+    python scripts/hf_neuro_nwb_audit.py path/to/asset.nwb --dandiset-id 000228 --version 0.260829.2040 --version-doi https://doi.org/10.48324/dandi.000228/0.260829.2040 --license CC-BY-4.0 --access-information OpenAccess --asset-id 3b989677-8749-4aaa-b32a-f6006b12a697 --output reports/nwb-audit.json --csv-output reports/nwb-audit.csv
+
+The reviewed DANDI version is marked DRAFT in archive metadata. Re-check before use. The asset above is a manifest entry, not an asset already downloaded or inspected by the project. See [NWB workflow documentation](docs/HF_NEURO_NWB_INGESTION_QC.md).
 
 ## Scientific status and limitations
 
-HF-DOB 0.3 is a software and computational research prototype, not a validated human digital twin. The neural module is parameterised for the classical squid giant axon. It does not model human neuronal diversity, synapses, circuits, memory, reasoning, cognition or consciousness. The chemical module requires curated reaction networks and sourced parameters. The thermal module is a single-compartment physical primitive, not human thermoregulation. The cardiovascular module is a steady-state approximation, not a patient-specific model.
+HF-DOB 0.4 remains a computational research prototype, not a validated human digital twin. The existing neural simulation uses classical squid giant-axon parameters. The NWB tool is a first-pass inventory and bounded QC helper; it does not make final cell-eligibility decisions, de-identify donors, resolve ethical permissions, fit models, extract final electrophysiological features, or validate human neurons. The project does not model memory, reasoning, cognition or consciousness.
 
-No result should be used for diagnosis, treatment, clinical decisions or prediction of an individual's health. A passing software test is not physiological validation. Independent benchmarking, uncertainty analysis, expert review and external validation remain outstanding for the new modules. See [implementation status](docs/IMPLEMENTATION_STATUS_0_3.md), [validation policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md), [research governance](docs/RESEARCH_GOVERNANCE.md) and [data provenance template](docs/DATA_PROVENANCE_TEMPLATE.md).
-
-## Research operations
-
-The repository includes a scoping-review protocol, research question register, project governance, risk register, reproducibility standard, experiment-record template, E01 numerical reproduction protocol, human-neuron benchmark outline and publication strategy. These are planning artefacts; they do not indicate that reviews, dataset curation or independent validations are already complete.
-
-## Next research milestones
-
-1. Complete NWB asset and donor/protocol audit for the selected human Patch-seq cohort.
-2. Implement and test provenance-preserving ingestion and electrophysiology feature extraction.
-3. Compare passive and reduced models on donor-held-out recordings.
-4. Evaluate detailed human-cell conductance models only where morphology and channel parameters are sourced.
-5. Add synapses and small circuits with independent benchmarks.
-6. Expand respiratory, renal, endocrine, immune and metabolic modules.
-7. Integrate brain–body coupling and hybrid AI only after subsystem validation.
-8. Develop population and evolutionary simulations with demographic, genetic and environmental uncertainty.
+No result should be used for diagnosis, treatment, clinical decisions or prediction of an individual's health. Passing software tests is not physiological validation. Human neuronal modelling remains blocked until the exact dataset version and reuse terms are reviewed, at least one real NWB asset is inspected, donor/cell grouping and protocols are verified, and dataset-specific QC rules are frozen.
 
 Do not describe simulated branches as new species without appropriate evidence. Do not claim exact prediction of deep-time evolution or consciousness from a simulation.
