@@ -1,6 +1,10 @@
-# HOMO FUTURUS — HF-DOB 0.2
+# HOMO FUTURUS — HF-DOB 0.3
 
-**Digital Organism Builder:** an evidence-aware, multiscale computational research prototype for modelling selected aspects of human biology and conditional human-descended evolutionary scenarios.
+**Digital Organism Builder:** an evidence-aware multiscale computational research platform for studying human biology, brain function, whole-organism integration and conditional human-descended evolutionary scenarios.
+
+## Scientific priority
+
+The programme spans physics, mathematics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, evolution and AI. **HF-NEURO (brain and cognitive systems) is the highest-priority scientific workstream**, while the whole organism remains the modelling context. See the [research charter](docs/RESEARCH_CHARTER.md), [systems architecture](docs/SYSTEMS_ARCHITECTURE.md), [HF-NEURO research plan](docs/HF_NEURO_RESEARCH_PLAN.md), [AI strategy](docs/AI_AND_COMPUTATIONAL_STRATEGY.md) and [mathematical/physical framework](docs/MATHEMATICAL_AND_PHYSICAL_FRAMEWORK.md).
 
 ## Current capabilities
 
@@ -11,12 +15,20 @@
 - Browser interface and optional desktop shell.
 
 ### HF-DOB 0.2 cardiovascular subsystem
-- Interactive inputs for heart rate, stroke volume, systemic vascular resistance, central venous pressure and arterial compliance.
-- Calculated cardiac output, mean arterial pressure, approximate pulse pressure and rough systolic/diastolic estimates.
+- Interactive heart rate, stroke volume, systemic vascular resistance, central venous pressure and arterial compliance inputs.
+- Cardiac output, mean arterial pressure, approximate pulse pressure and rough systolic/diastolic estimates.
 - Explicit equations, units, warnings, assumptions and limitations.
-- Automated tests for arithmetic, input validation and selected directional relationships.
 
-## Run as web app
+### HF-DOB 0.3 multidisciplinary foundations
+- **HF-NEURO:** classical single-compartment Hodgkin–Huxley squid giant-axon electrophysiology model using RK4. This is a canonical reference model, not a human neuron.
+- **HF-CHEM:** generic deterministic mass-action reaction-network integrator.
+- **HF-THERMO:** lumped open-system thermal energy-balance primitive.
+- **HF-CORE:** provenance metadata primitive for units, biological scale and evidence class.
+- Programme charter, multiscale architecture, research workstreams, AI strategy, evidence policy and neuroscience research plan.
+
+These new modules are deliberately small and auditable. They are not yet coupled into a full organism simulation.
+
+## Run the web application
 
 ```bash
 python -m venv .venv
@@ -26,25 +38,14 @@ pip install -r requirements.txt
 uvicorn backend.main:app --reload
 ```
 
-Open http://127.0.0.1:8000
+Open http://127.0.0.1:8000. The interactive API documentation is at http://127.0.0.1:8000/docs.
 
-## Run as desktop app
+## Run the desktop shell
 
 ```bash
 pip install -r requirements-desktop.txt
 python desktop.py
 ```
-
-## Tests
-
-```bash
-pip install -r requirements-dev.txt
-pytest
-```
-
-## Continuous integration
-
-GitHub Actions compiles the Python modules and runs the automated test suite on pushes and pull requests to `main`.
 
 ## API endpoints
 
@@ -52,18 +53,34 @@ GitHub Actions compiles the Python modules and runs the automated test suite on 
 - `GET /api/reference-organism`
 - `POST /api/simulate`
 - `POST /api/cardiovascular`
+- `POST /api/neuroscience/hodgkin-huxley`
+- `POST /api/chemistry/mass-action`
+- `POST /api/thermodynamics/energy-balance`
 
-## Scientific status and intended use
+## Tests and continuous integration
 
-HF-DOB 0.2 is a software and physiology teaching/research prototype. Its cardiovascular subsystem is a steady-state lumped-parameter approximation, not a validated patient-specific digital twin. Estimated SBP/DBP are especially simplified. It is not for diagnosis, treatment, clinical decision-making or prediction of an individual's health.
+```bash
+pip install -r requirements-dev.txt
+python -m compileall -q backend desktop.py
+python -m pytest -q
+```
 
-Passing software tests verifies implementation behaviour against stated equations; it does not establish physiological validity. Independent benchmarking, external validation, uncertainty analysis and model review remain outstanding. See [the cardiovascular model specification](docs/CARDIOVASCULAR_MODEL.md), [validation plan](docs/VALIDATION_PLAN.md), [development roadmap](docs/ROADMAP.md), [research governance](docs/RESEARCH_GOVERNANCE.md) and [data provenance template](docs/DATA_PROVENANCE_TEMPLATE.md).
+GitHub Actions compiles Python and runs the test suite. Software tests verify code behaviour against specified equations; they do not establish biological validity.
 
-## Roadmap
+## Scientific status and limitations
 
-- **0.3:** respiratory and renal subsystems with explicit physiological coupling.
-- **0.4:** provenance-linked molecular and cellular integration.
-- **0.5:** multi-individual population and evolutionary simulation.
-- **1.0:** integrated, reproducible research environment after independent validation gates.
+HF-DOB 0.3 is a software and computational research prototype, not a validated human digital twin. The neural module is parameterised for the classical squid giant axon. It does not model human neuronal diversity, synapses, circuits, memory, reasoning, cognition or consciousness. The chemical module requires curated reaction networks and sourced parameters. The thermal module is a single-compartment physical primitive, not human thermoregulation. The cardiovascular module is a steady-state approximation, not a patient-specific model.
 
-Never promote an illustrative module to evidence-backed status without source provenance, documented assumptions, tests and independent validation.
+No result should be used for diagnosis, treatment, clinical decisions or prediction of an individual's health. A passing software test is not physiological validation. Independent benchmarking, uncertainty analysis, expert review and external validation are outstanding for the new modules. See [implementation status](docs/IMPLEMENTATION_STATUS_0_3.md), [validation policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md), [research governance](docs/RESEARCH_GOVERNANCE.md) and [data provenance template](docs/DATA_PROVENANCE_TEMPLATE.md).
+
+## Next research milestones
+
+1. Human neuron model benchmark with provenance-linked electrophysiology data.
+2. Synapse and plasticity modules; small neural circuits with reproducible reference behaviours.
+3. Respiratory, renal, endocrine, immune and metabolic modules with separate validation gates.
+4. Spatial/multidimensional models only where geometry, equations and data support them.
+5. Integrated brain–body coupling with explicit timescale management and conservation checks.
+6. Hybrid AI benchmarks against mechanistic and statistical baselines.
+7. Population and evolutionary simulations with demographic, genetic and environmental uncertainty.
+
+Do not describe simulated branches as new species without appropriate evidence. Do not claim exact prediction of deep-time evolution or consciousness from a simulation.
