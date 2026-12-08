@@ -4,13 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import (
-    CardiovascularRequest,
-    EnergyBalanceRequest,
-    HodgkinHuxleyRequest,
-    MassActionRequest,
-    SimulationRequest,
-)
+from .schemas import (CardiovascularRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, SimulationRequest)
 from .simulation import run_wright_fisher_demo
 from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
 from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_huxley
@@ -18,15 +12,7 @@ from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_
 from .chemistry.mass_action import ReactionNetwork, simulate_mass_action
 
 STATIC = Path(__file__).resolve().parent / "static"
-
-app = FastAPI(
-    title="HOMO FUTURUS HF-DOB",
-    version="0.3.0",
-    description=(
-        "Multiscale computational research prototype. Neural, chemical and "
-        "thermodynamic endpoints are foundational research models, not a validated human digital twin."
-    ),
-)
+app = FastAPI(title="HOMO FUTURUS HF-DOB", version="0.3.0", description="Multiscale computational research prototype; not a validated human digital twin.")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -49,19 +35,9 @@ def reference_organism():
 
 @app.post("/api/simulate")
 def simulate(request: SimulationRequest):
-    result = run_wright_fisher_demo(
-        population_size=request.population_size,
-        generations=request.generations,
-        initial_frequency=request.initial_frequency,
-        selection_coefficient=request.selection_coefficient,
-        seed=request.seed,
-    )
+    result = run_wright_fisher_demo(population_size=request.population_size, generations=request.generations, initial_frequency=request.initial_frequency, selection_coefficient=request.selection_coefficient, seed=request.seed)
     result["scenario_name"] = request.scenario_name
-    result["organism_context"] = {
-        "reference": "Modern Homo sapiens reference scaffold",
-        "branch": "Simulated descendant population",
-        "warning": "Abstract simulated branch; not a predicted future species.",
-    }
+    result["organism_context"] = {"reference": "Modern Homo sapiens reference scaffold", "branch": "Simulated descendant population", "warning": "Abstract simulated branch; not a predicted future species."}
     return result
 
 
@@ -92,21 +68,15 @@ def thermodynamics_energy_balance(request: EnergyBalanceRequest):
 @app.post("/api/chemistry/mass-action")
 def chemistry_mass_action(request: MassActionRequest):
     try:
-        network = ReactionNetwork(
-            species=tuple(request.species),
-            stoichiometry=tuple(tuple(row) for row in request.stoichiometry),
-            reactant_orders=tuple(tuple(row) for row in request.reactant_orders),
-            rate_constants=tuple(request.rate_constants),
-        )
-        return simulate_mass_action(
-            network,
-            tuple(request.initial_concentrations_mol_l),
-            duration_s=request.duration_s,
-            dt_s=request.dt_s,
-            sample_every=request.sample_every,
-        )
+        network = ReactionNetwork(species=tuple(request.species), stoichiometry=tuple(tuple(row) for row in request.stoichiometry), reactant_orders=tuple(tuple(row) for row in request.reactant_orders), rate_constants=tuple(request.rate_constants))
+        return simulate_mass_action(network, tuple(request.initial_concentrations_mol_l), duration_s=request.duration_s, dt_s=request.dt_s, sample_every=request.sample_every)
     except (ValueError, ArithmeticError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/laboratory")
+def laboratory():
+    return FileResponse(STATIC / "laboratory.html")
 
 
 @app.get("/")
