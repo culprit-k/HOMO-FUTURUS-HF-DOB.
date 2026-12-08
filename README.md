@@ -33,7 +33,7 @@ These new modules are deliberately small and auditable. They are not yet coupled
 ```bash
 python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 pip install -r requirements.txt
 uvicorn backend.main:app --reload
 ```
@@ -67,6 +67,14 @@ python -m pytest -q
 
 GitHub Actions compiles Python and runs the test suite. Software tests verify code behaviour against specified equations; they do not establish biological validity.
 
+## HF-NEURO N2 — next research milestone
+
+The current milestone is an evidence-first human-neuron benchmark, not a claim that a human neuronal model already exists:
+- [Open human neuronal electrophysiology dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
+- [Reproducible HF-NEURO N2 benchmark specification](docs/HF_NEURO_N2_BENCHMARK_SPEC.md)
+
+The desk audit identifies candidate open DANDI Patch-seq cohorts and simulator options. Raw NWB assets have not yet been downloaded or inspected. Dataset versions, donor overlap, protocol metadata, consent/ethics documentation and usable recording counts must be verified before fitting. The current squid-axon model remains a reference-only model and must not be scored as a human neuron.
+
 ## Scientific status and limitations
 
 HF-DOB 0.3 is a software and computational research prototype, not a validated human digital twin. The neural module is parameterised for the classical squid giant axon. It does not model human neuronal diversity, synapses, circuits, memory, reasoning, cognition or consciousness. The chemical module requires curated reaction networks and sourced parameters. The thermal module is a single-compartment physical primitive, not human thermoregulation. The cardiovascular module is a steady-state approximation, not a patient-specific model.
@@ -79,12 +87,13 @@ The repository includes a scoping-review protocol, research question register, p
 
 ## Next research milestones
 
-1. Human neuron model benchmark with provenance-linked electrophysiology data.
-2. Synapse and plasticity modules; small neural circuits with reproducible reference behaviours.
-3. Respiratory, renal, endocrine, immune and metabolic modules with separate validation gates.
-4. Spatial/multidimensional models only where geometry, equations and data support them.
-5. Integrated brain–body coupling with explicit timescale management and conservation checks.
-6. Hybrid AI benchmarks against mechanistic and statistical baselines.
-7. Population and evolutionary simulations with demographic, genetic and environmental uncertainty.
+1. Complete NWB asset and donor/protocol audit for the selected human Patch-seq cohort.
+2. Implement and test provenance-preserving ingestion and electrophysiology feature extraction.
+3. Compare passive and reduced models on donor-held-out recordings.
+4. Evaluate detailed human-cell conductance models only where morphology and channel parameters are sourced.
+5. Add synapses and small circuits with independent benchmarks.
+6. Expand respiratory, renal, endocrine, immune and metabolic modules.
+7. Integrate brain–body coupling and hybrid AI only after subsystem validation.
+8. Develop population and evolutionary simulations with demographic, genetic and environmental uncertainty.
 
 Do not describe simulated branches as new species without appropriate evidence. Do not claim exact prediction of deep-time evolution or consciousness from a simulation.
