@@ -18,8 +18,12 @@
 - Neural, chemical and thermodynamic API endpoints.
 - Research workstreams, AI strategy, review protocol and hypothesis register.
 
-## 0.4 — Evidence-backed human neuroscience
-- Benchmark candidate human neuron models against source-linked electrophysiology data.
+## 0.4 — Evidence-backed human neuroscience (active research milestone)
+- Desk-audit open human electrophysiology resources, dataset access terms and simulator options: [dataset and simulator audit](OPEN_HUMAN_NEURON_DATASET_AUDIT.md).
+- Freeze the donor-grouped human-neuron benchmark protocol before fitting: [HF-NEURO N2 benchmark specification](HF_NEURO_N2_BENCHMARK_SPEC.md).
+- Inspect exact DANDI versions, NWB assets, protocols, donor/cell metadata, QC fields and ethics/consent documentation.
+- Implement ingestion and feature extraction only after the actual files and metadata are available; test parsing with synthetic fixtures separately from human observations.
+- Compare passive/reduced baselines first; use detailed NEURON models only when morphology and channel parameters are sourced.
 - Add synaptic models and plasticity after verification.
 - Reproduce small neural circuits with reproducible reference behaviours.
 - Add modality-specific measurement models for EEG, MEG, fMRI or intracranial data only with suitable assumptions.
