@@ -5,10 +5,10 @@ from backend.main import app
 client = TestClient(app)
 
 
-def test_health_reports_hf_dob_02():
+def test_health_reports_hf_dob_03():
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json()["version"] == "0.2.0"
+    assert response.json()["version"] == "0.3.0"
 
 
 def test_cardiovascular_endpoint_default_values():
