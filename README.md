@@ -38,7 +38,7 @@ pip install -r requirements.txt
 uvicorn backend.main:app --reload
 ```
 
-Open http://127.0.0.1:8000. Interactive API documentation is at http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8000 for the original application, http://127.0.0.1:8000/laboratory for the HF-DOB 0.3 research dashboard, and http://127.0.0.1:8000/docs for interactive API documentation.
 
 ## Run the desktop shell
 
