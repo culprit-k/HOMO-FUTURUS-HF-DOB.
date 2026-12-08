@@ -7,10 +7,7 @@ class SimulationRequest(BaseModel):
     initial_frequency: float = Field(default=0.10, ge=0.001, le=0.999)
     selection_coefficient: float = Field(default=0.01, ge=-0.20, le=0.20)
     seed: int = Field(default=42, ge=0, le=2**32 - 1)
-    scenario_name: str = Field(
-        default="Illustrative isolated population", max_length=80
-    )
-
+    scenario_name: str = Field(default="Illustrative isolated population", max_length=80)
 
 
 class CardiovascularRequest(BaseModel):
@@ -19,3 +16,36 @@ class CardiovascularRequest(BaseModel):
     systemic_vascular_resistance: float = Field(default=18.0, ge=1.0, le=60.0)
     central_venous_pressure_mmhg: float = Field(default=5.0, ge=-2.0, le=30.0)
     arterial_compliance_ml_per_mmhg: float = Field(default=1.5, ge=0.2, le=5.0)
+
+
+class HodgkinHuxleyRequest(BaseModel):
+    duration_ms: float = Field(default=30.0, gt=0.0, le=100.0)
+    dt_ms: float = Field(default=0.01, ge=0.0005, le=0.05)
+    stimulus_current_uA_cm2: float = Field(default=10.0, ge=-100.0, le=200.0)
+    stimulus_start_ms: float = Field(default=5.0, ge=0.0)
+    stimulus_end_ms: float = Field(default=20.0, gt=0.0)
+    initial_voltage_mV: float = Field(default=-65.0, ge=-100.0, le=20.0)
+    sample_every: int = Field(default=10, ge=1, le=1000)
+
+
+class EnergyBalanceRequest(BaseModel):
+    thermal_capacity_j_per_k: float = Field(default=245000.0, gt=0.0, le=1e8)
+    initial_temperature_c: float = Field(default=37.0, ge=-20.0, le=60.0)
+    ambient_temperature_c: float = Field(default=22.0, ge=-50.0, le=60.0)
+    metabolic_heat_w: float = Field(default=100.0, ge=0.0, le=5000.0)
+    external_heat_w: float = Field(default=0.0, ge=0.0, le=10000.0)
+    mechanical_work_out_w: float = Field(default=5.0, ge=0.0, le=5000.0)
+    thermal_conductance_w_per_k: float = Field(default=5.0, ge=0.0, le=1000.0)
+    duration_s: float = Field(default=600.0, gt=0.0, le=86400.0)
+    dt_s: float = Field(default=1.0, ge=0.01, le=10.0)
+
+
+class MassActionRequest(BaseModel):
+    species: list[str] = Field(min_length=1, max_length=50)
+    stoichiometry: list[list[float]] = Field(min_length=1, max_length=50)
+    reactant_orders: list[list[float]] = Field(min_length=1, max_length=50)
+    rate_constants: list[float] = Field(min_length=1, max_length=50)
+    initial_concentrations_mol_l: list[float] = Field(min_length=1, max_length=50)
+    duration_s: float = Field(gt=0.0, le=10000.0)
+    dt_s: float = Field(ge=1e-6, le=1.0)
+    sample_every: int = Field(default=1, ge=1, le=100000)
