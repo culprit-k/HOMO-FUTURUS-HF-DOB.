@@ -4,14 +4,15 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import SimulationRequest
+from .schemas import CardiovascularRequest, SimulationRequest
 from .simulation import run_wright_fisher_demo
+from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
 
 STATIC = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(
     title="HOMO FUTURUS HF-DOB",
-    version="0.1.0",
+    version="0.2.0",
     description="Evidence-aware research software prototype.",
 )
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -23,7 +24,7 @@ def health():
         "status": "ok",
         "project": "HOMO FUTURUS",
         "module": "HF-DOB",
-        "version": "0.1.0",
+        "version": "0.2.0",
     }
 
 
@@ -67,6 +68,13 @@ def simulate(request: SimulationRequest):
     return result
 
 
+@app.post("/api/cardiovascular")
+def cardiovascular(request: CardiovascularRequest):
+    inputs = CardiovascularInputs(**request.model_dump())
+    return calculate_cardiovascular_state(inputs)
+
+
 @app.get("/")
+
 def index():
     return FileResponse(STATIC / "index.html")
