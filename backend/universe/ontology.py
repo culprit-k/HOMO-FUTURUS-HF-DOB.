@@ -297,6 +297,7 @@ def build_reference_registry() -> UniverseRegistry:
                (Domain.MATHEMATICS, Domain.COMPUTATIONAL_SCIENCE)),
         Entity("ai_model", "Artificial-intelligence model", "computational_model", Scale.CROSS_SCALE,
                (Domain.MATHEMATICS, Domain.COMPUTATIONAL_SCIENCE, Domain.ARTIFICIAL_INTELLIGENCE)),
+    ]
     for entity in seed_entities:
         r.add_entity(entity)
 
