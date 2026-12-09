@@ -1,6 +1,6 @@
 # HF-NEURO N2 — NWB ingestion and quality-control workflow
 
-**Implementation status:** provenance-first NWB inventory/QC tool implemented, synthetic-tested and run against one real DANDI:000636 asset. The real asset is a technical parsing pilot only; no cohort-level QC or model fitting has been performed.
+**Implementation status:** provenance-first NWB inventory/QC tool implemented, synthetic-tested and run against two real DANDI:000636 assets. This is a small technical parsing pilot only; no cohort-level QC or model fitting has been performed.
 
 ## What the tool does
 
@@ -87,4 +87,4 @@ The audit inventories modern NWB ICEphys tables when present and also supports t
 
 ## Multi-asset pilot extension
 
-The automated pilot now inspects two version-pinned DANDI:000636 assets from separate subject folders. The workflow resolves each public S3 object URL from the DANDI asset download redirect, downloads the NWB files to an ephemeral runner, runs the same PyNWB audit, maps archive-provided subject IDs to temporary ordinal labels for the aggregate artifact, records only whether electrode cell IDs were observed (not their values), and deletes raw files and internal reports before uploading the summary. This is a small technical sample, not a cohort-wide donor/cell manifest. The version remains DRAFT.
+The automated pilot inspects two version-pinned DANDI:000636 assets. PyNWB observed two distinct archive subject IDs, but no populated electrode.cell_id values in either file; this does not establish the number of distinct cells. The workflow resolves each public S3 object URL from the DANDI asset download redirect, downloads the NWB files to an ephemeral runner, runs the same PyNWB audit, maps archive-provided subject IDs to temporary ordinal labels for the aggregate artifact, records only whether electrode cell IDs were observed (not their values), and deletes raw files and internal reports before uploading the summary. This is a small technical sample, not a cohort-wide donor/cell manifest. The version remains DRAFT. The two-asset run parsed 226 series across 113 SweepTable groups, with 96 current-clamp pairs and 17 voltage-clamp pairs; all 2,092,850 bounded strided sample values were finite.
