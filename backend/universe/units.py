@@ -75,6 +75,7 @@ class UnitRegistry:
             UnitDefinition("K/s", TEMPERATURE / TIME, 1.0),
             UnitDefinition("A/s", CURRENT / TIME, 1.0),
             UnitDefinition("cd/s", Dimension((0, 0, 0, 0, 0, 0, 1)) / TIME, 1.0),
+            UnitDefinition("s^-1", DIMENSIONLESS / TIME, 1.0),
             UnitDefinition("J/s", POWER, 1.0),
         )
 
