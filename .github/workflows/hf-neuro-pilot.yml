@@ -35,6 +35,7 @@ jobs:
           ASSET_1: b295a1cf-4148-417b-a8cf-76c09750d0d5
           ASSET_2: 7ca4662e-7916-4445-9b8d-486c40ed8f6a
           ALLEN_METADATA_URL: https://raw.githubusercontent.com/AllenInstitute/human_patchseq_gaba/5eb357a1cea246c7c847b5608a8fc7e87ea95b58/data/LeeDalley_manuscript_metadata_v2.csv
+          ALLEN_EPHYS_URL: https://raw.githubusercontent.com/AllenInstitute/human_patchseq_gaba/5eb357a1cea246c7c847b5608a8fc7e87ea95b58/data/LeeDalley_ephys_fx.csv
         run: |
           set -euo pipefail
           mkdir -p /tmp/hf-neuro-data reports
@@ -60,7 +61,8 @@ jobs:
           test "$(stat -c%s /tmp/hf-neuro-data/asset-1.nwb)" -gt 1000000
           test "$(stat -c%s /tmp/hf-neuro-data/asset-2.nwb)" -gt 1000000
           curl --fail --location "$ALLEN_METADATA_URL" --output /tmp/hf-neuro-data/allen_metadata.csv
-          file /tmp/hf-neuro-data/asset-1.nwb /tmp/hf-neuro-data/asset-2.nwb /tmp/hf-neuro-data/allen_metadata.csv
+          curl --fail --location "$ALLEN_EPHYS_URL" --output /tmp/hf-neuro-data/allen_ephys_fx.csv
+          file /tmp/hf-neuro-data/asset-1.nwb /tmp/hf-neuro-data/asset-2.nwb /tmp/hf-neuro-data/allen_metadata.csv /tmp/hf-neuro-data/allen_ephys_fx.csv
 
       - name: Inspect both assets and bounded signal samples
         run: |
@@ -93,6 +95,16 @@ jobs:
           def norm(value):
               return str(value or "").strip()
           allen_nwb_id_count = sum(bool(norm(row.get("nwb_id"))) for row in allen_rows)
+          with Path("/tmp/hf-neuro-data/allen_ephys_fx.csv").open(newline="", encoding="utf-8-sig") as handle:
+              allen_ephys_rows = list(csv.DictReader(handle))
+          ephys_feature_columns = [
+              key for key in (allen_ephys_rows[0].keys() if allen_ephys_rows else [])
+              if key != "specimen_id"
+          ]
+          ephys_by_specimen = {
+              norm(row.get("specimen_id")): row
+              for row in allen_ephys_rows if norm(row.get("specimen_id"))
+          }
           if source["file_count_failed"] != 0 or source["file_count_inspected"] != 2:
               raise SystemExit("Expected exactly two successfully inspected NWB assets")
           ids = sorted({
@@ -161,6 +173,15 @@ jobs:
               matched_specimens = {norm(row.get("specimen_id_x")) for row in nwb_matched_rows if norm(row.get("specimen_id_x"))}
               matched_donors = {norm(row.get("Donor")) for row in nwb_matched_rows if norm(row.get("Donor"))}
               matched_types = {norm(row.get("Transcriptomic_type ")) for row in nwb_matched_rows if norm(row.get("Transcriptomic_type "))}
+              matched_ephys_rows = [
+                  ephys_by_specimen[specimen]
+                  for specimen in matched_specimens if specimen in ephys_by_specimen
+              ]
+              nonempty_ephys_feature_values = sum(
+                  bool(norm(row.get(column)))
+                  for row in matched_ephys_rows
+                  for column in ephys_feature_columns
+              )
               cell_ids = {
                   item.get("electrode", {}).get("cell_id")
                   for item in record["series"]
@@ -230,7 +251,10 @@ jobs:
                       "unique_specimens_matched": len(matched_specimens),
                       "unique_donors_matched": len(matched_donors),
                       "unique_transcriptomic_types_matched": len(matched_types),
-                      "matched_rows_with_ephys": sum(norm(row.get("Has_ephys")).lower() == "true" for row in nwb_matched_rows)
+                      "matched_rows_with_ephys": sum(norm(row.get("Has_ephys")).lower() == "true" for row in nwb_matched_rows),
+                      "ephys_feature_table_rows_matched": len(matched_ephys_rows),
+                      "ephys_feature_columns_available": len(ephys_feature_columns),
+                      "nonempty_ephys_feature_values": nonempty_ephys_feature_values
                   },
                   "series_categories": dict(category_counts),
                   "sweep_table": {
@@ -266,6 +290,8 @@ jobs:
                   "license_note": "Allen Institute Software License with non-commercial restriction; file not redistributed",
                   "row_count": len(allen_rows),
                   "rows_with_nwb_id": allen_nwb_id_count,
+                  "ephys_feature_table_rows": len(allen_ephys_rows),
+                  "ephys_feature_columns": len(ephys_feature_columns),
                   "unique_cell_specimens_matched": len(specimen_values),
                   "unique_donors_matched": len(donor_values)
               },
