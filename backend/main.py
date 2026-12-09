@@ -15,6 +15,7 @@ from .universe.ontology import Quantity, build_reference_registry
 from .universe.equations import build_reference_equation_registry
 from .universe.units import DEFAULT_UNITS
 from .universe.conservation import evaluate_conservation_balance
+from .organism.systems import build_reference_organism_registry
 
 STATIC = Path(__file__).resolve().parent / "static"
 app = FastAPI(title="HOMO FUTURUS HF-DOB", version="0.4.0", description="Evidence-aware multiscale computational research prototype; not a validated human digital twin or complete model of the universe.")
@@ -72,6 +73,12 @@ def physics_conservation_balance(request: ConservationBalanceRequest):
         return asdict(result)
     except (ValueError, ArithmeticError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/organism/systems")
+def organism_systems():
+    """Return the whole-organism system atlas and explicit coupling map."""
+    return build_reference_organism_registry().to_dict()
 
 
 @app.get("/api/reference-organism")
