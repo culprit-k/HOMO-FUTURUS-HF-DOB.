@@ -60,6 +60,14 @@
 - Added solver documentation and limitations.
 - Remaining: adaptive error control, stiffness-aware methods, equation registry, boundary-condition metadata and solver selection.
 
+
+### 0.4g — Scientific equation metadata registry
+- Added typed equation specifications with symbolic form, state variables, parameters, units, assumptions, validity domains and solver compatibility.
+- Added evidence/provenance rules and registered-unit validation.
+- Added curated equation metadata API at `GET /api/universe/equations`.
+- Seeded only a first-order decay analytic benchmark; no empirical biological claim is implied.
+- Remaining: equation-to-implementation binding, broader curated equations, parameter provenance/calibration, boundary-condition contracts and independent model validation.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Respiratory, renal, endocrine, immune, digestive and metabolic subsystems.
 - Neural-autonomic, neuroendocrine and brain–body couplings.
