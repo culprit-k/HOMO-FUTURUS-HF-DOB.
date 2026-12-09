@@ -67,3 +67,12 @@
 Release only after subsystem-specific benchmarks, independent validation, reproducible provenance, software-quality checks, expert review and clear intended-use limitations.
 
 The roadmap is a research sequence, not a guarantee of completion dates or results.
+
+
+## HF-NEURO N2.1 update — 2026-12-09
+
+- Cohort-count reconciliation is substantially resolved by the independent Encore Science full-file reproduction. The DANDI `numberOfCells=616` summary is identified as a metadata error; 706 one-cell NWB assets split into 690 Allen-linked and 16 unlabelled files. Of the 690 linked files, 684 are `Has_ephys=TRUE` and 6 are `Has_ephys=FALSE`. The 704 ephys-positive Allen rows include 14 without `nwb_id` and 6 whose `nwb_id` is absent from this DANDI version.
+- The 109 DANDI subject folders are not interchangeable with donor IDs; the external QC-passing labelled subset contains 102 Allen donor IDs.
+- The independent full-file audit reports 625 assets at 50 kHz only, 78 at 200 kHz only, one mixed 25/50 kHz, one mixed 50/200 kHz, and one unresolved. This is a protocol-review blocker, not an automatic exclusion rule.
+- Added `reports/HF_NEURO_DANDI_000636_EXTERNAL_RECONCILIATION_2026-12-09.md`, plus an aggregate-only sampling-rate audit utility and five synthetic tests.
+- Human-neuron model fitting remains blocked pending maintainer clarification, independent core-feature reproduction, manual QC, and donor-grouped split validation.
