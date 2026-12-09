@@ -78,3 +78,5 @@ PyNWB documentation:
 ## Controlled one-asset pilot run
 
 A GitHub Actions workflow, `.github/workflows/hf-neuro-pilot.yml`, performs a one-asset inspection of the version-pinned DANDI:000636 pilot. It downloads the asset into the ephemeral runner, runs metadata inventory plus bounded descriptive signal QC, removes the raw NWB file and internal report, and uploads only an aggregate report without subject identifiers or raw recordings. The archive version is marked DRAFT; this workflow is a technical parsing pilot, not approval for cohort modelling or a biological validation claim. Review the workflow artifact and run logs before interpreting results.
+
+The pilot workflow uses the version-manifest-resolved public S3 blob URL because the DANDI API download redirect returned HTTP 403 to the automated runner during the first attempt. DANDI documents anonymous HTTPS access to non-embargoed public blobs; the workflow records the DANDI asset UUID and computes the downloaded file checksum so the bytes remain traceable to the manifest. This transport workaround does not change the licence or DRAFT-status caveat.
