@@ -8,6 +8,8 @@ on:
       - "docs/HF_NEURO_NWB_INGESTION_QC.md"
       - "backend/neuroscience/nwb_audit.py"
       - "tests/test_nwb_audit.py"
+      - "scripts/hf_neuro_dandi_crosswalk.py"
+      - "tests/test_dandi_crosswalk.py"
 
 permissions:
   contents: read
@@ -62,6 +64,35 @@ jobs:
           test "$(stat -c%s /tmp/hf-neuro-data/asset-2.nwb)" -gt 1000000
           curl --fail --location "$ALLEN_METADATA_URL" --output /tmp/hf-neuro-data/allen_metadata.csv
           curl --fail --location "$ALLEN_EPHYS_URL" --output /tmp/hf-neuro-data/allen_ephys_fx.csv
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.parse import urljoin
+          from urllib.request import Request, urlopen
+
+          url = "https://api.dandiarchive.org/api/dandisets/000636/versions/0.241120.0510/assets/?page_size=1000"
+          assets = []
+          reported_count = None
+          pages = 0
+          while url:
+              pages += 1
+              if pages > 100:
+                  raise SystemExit("DANDI asset manifest pagination exceeded safety limit")
+              request = Request(url, headers={"User-Agent": "HOMO-FUTURUS-HF-DOB/0.4 research audit"})
+              with urlopen(request, timeout=60) as response:
+                  payload = json.load(response)
+              if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+                  raise SystemExit("Unexpected DANDI asset manifest response schema")
+              assets.extend(payload["results"])
+              if reported_count is None:
+                  reported_count = payload.get("count")
+              next_url = payload.get("next")
+              url = urljoin(url, next_url) if next_url else None
+          if reported_count is not None and len(assets) != reported_count:
+              raise SystemExit(f"DANDI manifest pagination mismatch: got {len(assets)}, expected {reported_count}")
+          Path("/tmp/hf-neuro-data/dandi-assets.json").write_text(json.dumps(assets))
+          print(f"Fetched {len(assets)} version-pinned DANDI asset metadata records across {pages} page(s)")
+          PY
           file /tmp/hf-neuro-data/asset-1.nwb /tmp/hf-neuro-data/asset-2.nwb /tmp/hf-neuro-data/allen_metadata.csv /tmp/hf-neuro-data/allen_ephys_fx.csv
 
       - name: Inspect both assets and bounded signal samples
@@ -80,6 +111,19 @@ jobs:
             --max-sample-points 10000 \
             --output reports/pilot-audit-internal.json \
             --csv-output reports/pilot-audit-internal.csv
+
+      - name: Build full DANDI asset-to-cell/donor cohort crosswalk
+        run: |
+          python scripts/hf_neuro_dandi_crosswalk.py \
+            --dandi-manifest /tmp/hf-neuro-data/dandi-assets.json \
+            --allen-metadata /tmp/hf-neuro-data/allen_metadata.csv \
+            --allen-ephys /tmp/hf-neuro-data/allen_ephys_fx.csv \
+            --dandiset-id 000636 \
+            --version 0.241120.0510 \
+            --archive-reported-assets 706 \
+            --archive-reported-cells 616 \
+            --archive-reported-subjects 109 \
+            --output-dir reports/cohort-crosswalk
 
       - name: Create de-identified multi-asset cohort pilot summary
         run: |
@@ -311,6 +355,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hf-neuro-dandi-000636-multi-asset-pilot
-          path: reports/pilot-audit-public.json
+          path: |
+            reports/pilot-audit-public.json
+            reports/cohort-crosswalk/*
           if-no-files-found: error
           retention-days: 14
