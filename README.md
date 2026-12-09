@@ -99,6 +99,12 @@ The unit and conservation tools are foundational utilities, not universal physic
 - Added API `POST /api/cardiovascular/windkessel` and analytic tests.
 - This is a reduced-order arterial model, not a complete circulation or clinically validated cardiovascular twin.
 
+### HF-ORGANISM N5.4 — renal solute mass balance
+- Added filtered-load, urinary-excretion, net tubular handling and fractional-excretion bookkeeping.
+- Supports net secretion and fractional excretion above 100%; undefined when filtered load is zero.
+- Added API `POST /api/renal/solute-balance` and renal state variables.
+- This is a mass-balance reference, not a nephron model or GFR estimator.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
@@ -120,6 +126,7 @@ The unit and conservation tools are foundational utilities, not universal physic
 - [N5 cardiorespiratory and cardiorenal evidence audit](docs/HF_ORGANISM_N5_EVIDENCE_AUDIT.md)
 - [N5.2 respiratory gas-exchange reference](docs/HF_ORGANISM_N5_2_RESPIRATORY_REFERENCE.md)
 - [N5.3 Windkessel cardiovascular reference](docs/HF_ORGANISM_N5_3_WINDKESSEL_REFERENCE.md)
+- [N5.4 renal mass-balance reference](docs/HF_ORGANISM_N5_4_RENAL_MASS_BALANCE.md)
 - [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application

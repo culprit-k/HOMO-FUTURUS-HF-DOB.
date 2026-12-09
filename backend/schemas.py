@@ -109,3 +109,11 @@ class WindkesselRequest(BaseModel):
     arterial_compliance_ml_per_mmhg: float = Field(default=1.5, ge=0.2, le=5.0)
     systolic_ejection_fraction: float = Field(default=0.35, ge=0.2, le=0.5)
     samples_per_cycle: int = Field(default=50, ge=10, le=1000)
+
+
+class RenalSoluteBalanceRequest(BaseModel):
+    gfr_ml_min: float = Field(default=120.0, ge=0.0, le=300.0)
+    plasma_solute_concentration_mmol_l: float = Field(default=140.0, ge=0.0, le=1000.0)
+    urine_flow_ml_min: float = Field(default=1.0, ge=0.0, le=100.0)
+    urine_solute_concentration_mmol_l: float = Field(default=100.0, ge=0.0, le=5000.0)
+    solute_name: str = Field(default="declared_solute", min_length=1, max_length=80)
