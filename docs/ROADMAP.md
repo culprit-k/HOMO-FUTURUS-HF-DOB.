@@ -116,6 +116,13 @@
 - Added analytic, domain-validation and API tests.
 - Remaining: dead-space partition, V/Q distribution, gas diffusion, haemoglobin oxygen carriage, respiratory mechanics and dynamic control; these require separate sourced models and validation.
 
+
+### 0.5c — HF-ORGANISM N5.3 two-element Windkessel reference
+- Added an exact periodic steady-state solution of a two-element arterial resistance/compliance compartment with prescribed rectangular ejection flow.
+- Added pressure waveform, systolic/diastolic/pulse pressure and cardiac output/mean-pressure consistency checks.
+- Added `POST /api/cardiovascular/windkessel` and analytic tests.
+- Remaining: realistic ventricular ejection waveform, multi-compartment vascular beds, pulmonary circulation, autoregulation, baroreflex and parameter validation against external datasets.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Build respiratory, renal, endocrine, immune, digestive, metabolic, reproductive, musculoskeletal and other peripheral modules.
 - Integrate neural-autonomic, neuroendocrine, neuroimmune, sensory, gut-brain and brain–body couplings.
