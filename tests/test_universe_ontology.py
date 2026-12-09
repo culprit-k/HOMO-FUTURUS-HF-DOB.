@@ -62,6 +62,8 @@ def test_reference_registry_spans_micro_to_cosmic_scales_and_domains():
     assert registry.entities_in_domain(Domain.GENETICS)
     assert registry.entities_in_domain(Domain.ASTRONOMY)
     assert registry.interactions_in_domain(Domain.THERMODYNAMICS)
+    assert registry.entities["neuron"].parent_id == "cell"
+    assert registry.entities["organism"].parent_id == "population"
 
 
 def test_registry_is_open_world_for_new_entity_kinds():
