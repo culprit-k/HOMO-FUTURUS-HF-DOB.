@@ -63,11 +63,22 @@ Observed conversion metadata was consistent across both files:
 
 Sampled current-clamp response ranges were approximately −88.2 to +31.3 mV in asset 1 and −100.9 to +37.5 mV in asset 2. These are bounded sample extrema, not full-resolution extrema, biological feature estimates or QC acceptance limits.
 
-## Important gap: cell identity
+## Cell and donor identity crosswalk — pilot resolved
 
-Neither asset exposed a populated `electrode.cell_id` value through the inspected NWB electrode metadata. The files do contain subject metadata and legacy sweep organisation, but the sweep count is **not** a cell count. Do not interpret 51 or 45 current-clamp sweeps as 51 or 45 neurons.
+Neither asset exposed a populated `electrode.cell_id` value in the NWB electrode metadata. However, both assets were successfully joined to the official Allen Institute companion metadata using an exact match between the NWB `session_id` and the CSV `nwb_id` field.
 
-A reliable cell-level manifest cannot yet be built from these fields alone. The next audit must inspect other NWB processing modules, Patch-seq metadata, DANDI asset relationships and source protocol/publication material for a supported cell identifier and for the mapping between files, sessions and cells. No identifiers should be inferred from signal shape or filenames.
+For each asset, the crosswalk produced exactly one metadata row with:
+- One specimen/cell identifier, mapped to a sample-local pseudonym (`cell_001` or `cell_002`).
+- One donor identifier, mapped to a sample-local pseudonym (`donor_001` or `donor_002`).
+- One transcriptomic-type annotation available.
+- `Has_ephys = TRUE`.
+- One matching row in the companion electrophysiology feature table, with 93 feature columns and 90 non-empty feature values.
+
+Across the two assets, this establishes two distinct specimen IDs and two distinct donor IDs in this pilot. The public report and manifest omit original specimen, donor, cell-name and nwb_id values. Ordinal labels are local to this two-asset sample and may change when the cohort is expanded.
+
+The companion source is [AllenInstitute/human_patchseq_gaba](https://github.com/AllenInstitute/human_patchseq_gaba), pinned at commit `5eb357a1cea246c7c847b5608a8fc7e87ea95b58`. It supplies `LeeDalley_manuscript_metadata_v2.csv` and `LeeDalley_ephys_fx.csv`. Its repository licence is an Allen Institute Software License with a non-commercial restriction, separate from the DANDI CC-BY-4.0 licence. The raw CSVs are downloaded only to an ephemeral runner and are not redistributed.
+
+This is a verified crosswalk for two assets, not a complete Dandiset cell/donor census. The reference feature table comes from the same study; matching it is data-linkage verification, not independent model validation.
 
 ## Interpretation and limitations
 
@@ -84,7 +95,7 @@ A reliable cell-level manifest cannot yet be built from these fields alone. The 
 1. Verify a stable published DANDI version and source publication/protocol terms.
 2. Inspect additional assets spanning more subjects and sessions; check subject IDs, repeated sessions, cell identifiers and donor overlap.
 3. Determine whether cell identity can be recovered from Patch-seq/processing metadata without unsupported assumptions.
-4. Create a donor/cell manifest only when stable identifiers and mapping rules are explicit.
+4. Expand the verified session_id → nwb_id → specimen/donor crosswalk to a larger representative asset sample and create a cohort-wide donor/cell manifest with stable, documented pseudonymisation.
 5. Freeze protocol-specific QC/exclusion rules before feature extraction.
 6. Only then begin donor-grouped baseline modelling and held-out evaluation.
 
@@ -93,5 +104,6 @@ A reliable cell-level manifest cannot yet be built from these fields alone. The 
 - Multi-asset pilot workflow: https://github.com/culprit-k/HOMO-FUTURUS-HF-DOB./actions/runs/48235335708
 - Full test suite: https://github.com/culprit-k/HOMO-FUTURUS-HF-DOB./actions/runs/48235335726
 - [Asset provenance manifest](../data/provenance/hf_neuro_dandi_asset_manifest.csv)
+- [Pseudonymised cell/donor manifest](../data/provenance/hf_neuro_dandi_cell_donor_manifest.csv)
 - [Dataset and simulator audit](../docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
 - [Benchmark protocol](../docs/HF_NEURO_N2_BENCHMARK_SPEC.md)
