@@ -274,3 +274,41 @@ def test_nwb_audit_summarises_intracellular_recording_tables(tmp_path):
     assert table["column_names"] == ["electrode", "stimulus", "response"]
     assert result["icephys_tables"]["icephys_simultaneous_recordings"]["present"] is False
     assert result["icephys_tables"]["sweep_table"]["present"] is False
+
+
+def test_nwb_audit_uses_sweep_table_series_references(tmp_path):
+    asset = tmp_path / "sample.nwb"
+    asset.write_bytes(b"fixture")
+
+    class FakeSweepTable:
+        colnames = ("series", "sweep_number")
+
+        def __len__(self):
+            return 3
+
+        def __getitem__(self, key):
+            if key == "sweep_number":
+                return np.asarray([1, 1, 2])
+            raise KeyError(key)
+
+        def get_series(self, sweep_number):
+            if sweep_number == 1:
+                return [CurrentClampSeries(), CurrentClampStimulusSeries()]
+            return [VoltageClampSeries()]
+
+    class SweepNWB:
+        subject = Subject()
+        acquisition = {}
+        stimulus = {}
+        sweep_table = FakeSweepTable()
+
+    @contextmanager
+    def sweep_opener(_path):
+        yield SweepNWB()
+
+    result = inspect_nwb_file(asset, provenance(), opener=sweep_opener)
+    table = result["icephys_tables"]["sweep_table"]
+    assert table["row_count"] == 3
+    assert table["unique_sweep_count"] == 2
+    assert table["current_clamp_paired_sweep_numbers"] == [1]
+    assert table["voltage_clamp_paired_sweep_numbers"] == []
