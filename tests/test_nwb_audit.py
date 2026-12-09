@@ -237,3 +237,39 @@ def test_nwb_signal_qc_applies_conversion_and_offset(tmp_path):
     assert response["sample_qc"]["values_are_nwb_converted"] is True
     assert response["sample_qc"]["applied_conversion"] == pytest.approx(0.001)
     assert response["sample_qc"]["applied_offset"] == pytest.approx(0.002)
+
+
+def test_nwb_audit_summarises_intracellular_recording_tables(tmp_path):
+    asset = tmp_path / "sample.nwb"
+    asset.write_bytes(b"fixture")
+
+    class FakeAlignedTable:
+        colnames = ("electrode", "stimulus", "response")
+
+        def __len__(self):
+            return 3
+
+        def to_dataframe(self, **_kwargs):
+            class Frame:
+                columns = ("electrode", "stimulus", "response")
+                def __len__(self):
+                    return 3
+            return Frame()
+
+    class TableNWB:
+        subject = Subject()
+        acquisition = {}
+        stimulus = {}
+        intracellular_recordings = FakeAlignedTable()
+
+    @contextmanager
+    def table_opener(_path):
+        yield TableNWB()
+
+    result = inspect_nwb_file(asset, provenance(), opener=table_opener)
+    table = result["icephys_tables"]["intracellular_recordings"]
+    assert table["present"] is True
+    assert table["row_count"] == 3
+    assert table["dataframe_row_count"] == 3
+    assert table["column_names"] == ["electrode", "stimulus", "response"]
+    assert result["icephys_tables"]["icephys_simultaneous_recordings"]["present"] is False
