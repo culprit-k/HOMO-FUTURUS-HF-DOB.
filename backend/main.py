@@ -10,15 +10,22 @@ from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
 from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_huxley
 from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_balance
 from .chemistry.mass_action import ReactionNetwork, simulate_mass_action
+from .universe.ontology import build_reference_registry
 
 STATIC = Path(__file__).resolve().parent / "static"
-app = FastAPI(title="HOMO FUTURUS HF-DOB", version="0.3.0", description="Multiscale computational research prototype; not a validated human digital twin.")
+app = FastAPI(title="HOMO FUTURUS HF-DOB", version="0.4.0", description="Evidence-aware multiscale computational research prototype; not a validated human digital twin or complete model of the universe.")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "project": "HOMO FUTURUS", "module": "HF-DOB", "version": "0.3.0"}
+    return {"status": "ok", "project": "HOMO FUTURUS", "module": "HF-DOB", "version": "0.4.0"}
+
+
+@app.get("/api/universe/ontology")
+def universe_ontology():
+    """Return the extensible cross-scale ontology seed and its coverage audit."""
+    return build_reference_registry().to_dict()
 
 
 @app.get("/api/reference-organism")
