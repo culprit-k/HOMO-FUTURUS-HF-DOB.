@@ -314,3 +314,36 @@ def test_nwb_audit_uses_sweep_table_series_references(tmp_path):
     assert table["voltage_clamp_paired_sweep_numbers"] == []
     assert result["summary"]["sweep_table_current_clamp_paired_sweep_ids"] == [1]
     assert "SWEEP_TABLE_AND_SERIES_SWEEP_NUMBERS_DISAGREE" not in result["qc"]["flags"]
+
+
+def test_nwb_audit_inventories_candidate_identifier_field_names_without_values(tmp_path):
+    asset = tmp_path / "sample.nwb"
+    asset.write_bytes(b"fixture")
+
+    class FakeProcessingInterface:
+        neurodata_type = "PatchSeqMetadata"
+        fields = {"cell_specimen_id": "do-not-export-this-value", "transcriptome_cluster": "private"}
+        colnames = ("cell_id", "recording_tag")
+
+    class FakeProcessingModule:
+        fields = {"description": "not exported"}
+        data_interfaces = {"patchseq_metadata": FakeProcessingInterface()}
+
+    class MetadataNWB:
+        subject = Subject()
+        acquisition = {}
+        stimulus = {}
+        processing = {"ecephys": FakeProcessingModule()}
+        lab_meta_data = {}
+        scratch = {}
+
+    @contextmanager
+    def metadata_opener(_path):
+        yield MetadataNWB()
+
+    result = inspect_nwb_file(asset, provenance(), opener=metadata_opener)
+    inventory = result["metadata_inventory"]
+    assert "cell_specimen_id" in inventory["candidate_identifier_field_names"]
+    assert "cell_id" in inventory["candidate_identifier_field_names"]
+    assert inventory["field_values_exported"] is False
+    assert "do-not-export-this-value" not in str(inventory)
