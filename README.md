@@ -36,7 +36,7 @@ The programme spans physics, mathematics, chemistry, thermodynamics, biology, ge
 - Original Allen donor/specimen identifiers and feature values are not redistributed; committed manifests use sample-local ordinal pseudonyms.
 - Synthetic tests cover provenance, unit conversion, table mapping, metadata field inventory and CLI behaviour.
 
-**Scientific boundary:** DANDI:000636 version `0.241120.0510` is marked DRAFT. This is a two-asset technical/data-linkage pilot, not a cohort-wide QC, feature-extraction benchmark, human-neuron model fit or biological validation. The Allen companion metadata repository has a separate non-commercial licence. No cognitive or consciousness claims are made.
+**Scientific boundary:** DANDI:000636 version `0.241120.0510` is marked DRAFT. A 706-asset manifest crosswalk is available, but 16 assets remain unmatched and counts do not reconcile (690 mapped specimen IDs vs 616 archive-reported cells; 102 mapped donors vs 109 archive-reported subjects). This is not a validated cohort, feature-extraction benchmark, human-neuron model fit or biological validation. The Allen companion metadata repository has a separate non-commercial licence. No cognitive or consciousness claims are made.
 
 ## Research documentation
 
@@ -45,6 +45,7 @@ The programme spans physics, mathematics, chemistry, thermodynamics, biology, ge
 - [NWB ingestion and QC workflow](docs/HF_NEURO_NWB_INGESTION_QC.md)
 - [First single-asset NWB pilot report](reports/HF_NEURO_DANDI_000636_PILOT_2026-12-09.md)
 - [Two-asset NWB pilot report](reports/HF_NEURO_DANDI_000636_MULTI_ASSET_PILOT_2026-12-09.md)
+- [Full DANDI cohort crosswalk audit](reports/HF_NEURO_DANDI_000636_COHORT_CROSSWALK_2026-12-09.md)
 - [Asset provenance manifest](data/provenance/hf_neuro_dandi_asset_manifest.csv)
 - [Pseudonymised cell/donor manifest](data/provenance/hf_neuro_dandi_cell_donor_manifest.csv)
 - [Roadmap](docs/ROADMAP.md)
