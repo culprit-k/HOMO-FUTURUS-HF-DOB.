@@ -1,6 +1,6 @@
 import pytest
 
-from backend.universe.ontology import LENGTH, Quantity
+from backend.universe.ontology import ENERGY, LENGTH, Quantity
 from backend.universe.units import DEFAULT_UNITS, UnitDefinition, UnitRegistry
 from backend.universe.conservation import evaluate_conservation_balance
 
