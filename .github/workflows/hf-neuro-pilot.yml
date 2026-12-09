@@ -13,9 +13,9 @@ permissions:
   contents: read
 
 jobs:
-  audit-one-public-asset:
+  audit-two-public-assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,44 +30,126 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-neurodata.txt
 
-      - name: Download one version-pinned public NWB asset
+      - name: Resolve and download two version-pinned public NWB assets
         env:
-          S3_URL: https://dandiarchive.s3.amazonaws.com/blobs/720/14c/72014cd8-8f33-4a02-9004-68d9a882765c
+          ASSET_1: b295a1cf-4148-417b-a8cf-76c09750d0d5
+          ASSET_2: 7ca4662e-7916-4445-9b8d-486c40ed8f6a
         run: |
+          set -euo pipefail
           mkdir -p /tmp/hf-neuro-data reports
-          curl --fail --location --retry 3 --retry-all-errors "$S3_URL" --output /tmp/hf-neuro-data/pilot.nwb
-          test "$(stat -c%s /tmp/hf-neuro-data/pilot.nwb)" -gt 1000000
-          file /tmp/hf-neuro-data/pilot.nwb
 
-      - name: Inspect NWB metadata and bounded signal samples
+          resolve_public_s3_url() {
+            local asset_id="$1"
+            local headers
+            headers="$(mktemp)"
+            curl --silent --show-error --max-redirs 0 \
+              --dump-header "$headers" --output /dev/null \
+              "https://api.dandiarchive.org/api/assets/${asset_id}/download/"
+            local location
+            location="$(grep -i '^location:' "$headers" | tail -1 | sed 's/^[^:]*:[[:space:]]*//' | tr -d '\r')"
+            rm -f "$headers"
+            test -n "$location"
+            printf '%s' "${location%%\?*}"
+          }
+
+          S3_1="$(resolve_public_s3_url "$ASSET_1")"
+          S3_2="$(resolve_public_s3_url "$ASSET_2")"
+          curl --fail --location --retry 3 --retry-all-errors "$S3_1" --output /tmp/hf-neuro-data/asset-1.nwb
+          curl --fail --location --retry 3 --retry-all-errors "$S3_2" --output /tmp/hf-neuro-data/asset-2.nwb
+          test "$(stat -c%s /tmp/hf-neuro-data/asset-1.nwb)" -gt 1000000
+          test "$(stat -c%s /tmp/hf-neuro-data/asset-2.nwb)" -gt 1000000
+          file /tmp/hf-neuro-data/asset-1.nwb /tmp/hf-neuro-data/asset-2.nwb
+
+      - name: Inspect both assets and bounded signal samples
         run: |
-          python scripts/hf_neuro_nwb_audit.py /tmp/hf-neuro-data/pilot.nwb \
+          python scripts/hf_neuro_nwb_audit.py \
+            /tmp/hf-neuro-data/asset-1.nwb \
+            /tmp/hf-neuro-data/asset-2.nwb \
             --dandiset-id 000636 \
             --version 0.241120.0510 \
             --version-doi https://doi.org/10.48324/dandi.000636/0.241120.0510 \
             --license CC-BY-4.0 \
             --access-information OpenAccess \
             --asset-id b295a1cf-4148-417b-a8cf-76c09750d0d5 \
+            --asset-id 7ca4662e-7916-4445-9b8d-486c40ed8f6a \
             --scan-signal-data \
             --max-sample-points 10000 \
             --output reports/pilot-audit-internal.json \
             --csv-output reports/pilot-audit-internal.csv
 
-      - name: Create de-identified aggregate report
+      - name: Create de-identified multi-asset cohort pilot summary
         run: |
           python - <<'PY'
           import json
-          from collections import Counter
+          from collections import Counter, defaultdict
           from pathlib import Path
 
           source = json.loads(Path("reports/pilot-audit-internal.json").read_text())
-          record = source["records"][0]
-          unit_counts = Counter(
-              item.get("unit") or "missing"
-              for item in record["series"]
-          )
+          ids = sorted({
+              record.get("subject", {}).get("subject_id")
+              for record in source["records"]
+              if record.get("subject", {}).get("subject_id")
+          })
+          participant_groups = {
+              subject_id: f"participant_{index + 1:03d}"
+              for index, subject_id in enumerate(ids)
+          }
+
+          records = []
+          for record in source["records"]:
+              subject_id = record.get("subject", {}).get("subject_id")
+              category_counts = Counter(item["category"] for item in record["series"])
+              table = record.get("icephys_tables", {}).get("sweep_table", {})
+              cell_ids = {
+                  item.get("electrode", {}).get("cell_id")
+                  for item in record["series"]
+                  if item.get("electrode", {}).get("cell_id")
+              }
+              by_category = defaultdict(list)
+              for item in record["series"]:
+                  if "sample_qc" in item:
+                      by_category[item["category"]].append(item)
+
+              signal_summary = {}
+              for category, items in by_category.items():
+                  points = sum(item["sample_qc"]["sampled_points"] for item in items)
+                  finite_points = sum(
+                      (item["sample_qc"]["finite_fraction"] or 0.0)
+                      * item["sample_qc"]["sampled_points"]
+                      for item in items
+                  )
+                  signal_summary[category] = {
+                      "series_count": len(items),
+                      "sampled_points": points,
+                      "weighted_finite_fraction": finite_points / points if points else None,
+                      "sampled_minimum": min(item["sample_qc"]["minimum"] for item in items if item["sample_qc"]["minimum"] is not None),
+                      "sampled_maximum": max(item["sample_qc"]["maximum"] for item in items if item["sample_qc"]["maximum"] is not None),
+                      "declared_units": sorted({item.get("unit") for item in items if item.get("unit")}),
+                      "conversion_factors": sorted({item.get("conversion", 1.0) for item in items})
+                  }
+
+              records.append({
+                  "asset_id": record["source_file"]["dandi_asset_id"],
+                  "sha256": record["source_file"]["sha256"],
+                  "size_bytes": record["source_file"]["size_bytes"],
+                  "nwb_version": record["nwb"].get("version"),
+                  "subject_group": participant_groups.get(subject_id),
+                  "species": record.get("subject", {}).get("species"),
+                  "observed_electrode_cell_id_count": len(cell_ids),
+                  "series_categories": dict(category_counts),
+                  "sweep_table": {
+                      "present": table.get("present", False),
+                      "row_count": table.get("row_count", 0),
+                      "unique_sweep_count": table.get("unique_sweep_count"),
+                      "current_clamp_paired_sweep_count": len(table.get("current_clamp_paired_sweep_numbers", [])),
+                      "voltage_clamp_paired_sweep_count": len(table.get("voltage_clamp_paired_sweep_numbers", []))
+                  },
+                  "signal_sample_qc": signal_summary,
+                  "qc": record["qc"]
+              })
+
           safe = {
-              "report_schema": "hf_neuro_public_pilot_summary_0.1",
+              "report_schema": "hf_neuro_public_multi_asset_pilot_0.1",
               "dataset": {
                   "dandiset_id": "000636",
                   "version": "0.241120.0510",
@@ -76,32 +158,15 @@ jobs:
                   "license": "CC-BY-4.0",
                   "access_information": "OpenAccess"
               },
-              "asset": {
-                  "asset_id": "b295a1cf-4148-417b-a8cf-76c09750d0d5",
-                  "sha256": record["source_file"]["sha256"],
-                  "size_bytes": record["source_file"]["size_bytes"],
-                  "raw_data_in_artifact": False
-              },
-              "nwb_version": record["nwb"].get("version"),
-              "series_count": len(record["series"]),
-              "series_categories": dict(Counter(x["category"] for x in record["series"])),
-              "series_units": dict(unit_counts),
-              "summary": record["summary"],
-              "icephys_tables": record.get("icephys_tables", {}),
-              "qc": record["qc"],
-              "signal_sample_qc": [
-                  {
-                      "category": item["category"],
-                      "unit": item.get("unit"),
-                      "sample_count": item.get("sample_count"),
-                      "timebase": item.get("timebase"),
-                      "conversion": item.get("conversion"),
-                      "offset": item.get("offset"),
-                      "sample_qc": item.get("sample_qc")
-                  }
-                  for item in record["series"] if "sample_qc" in item
-              ],
-              "interpretation_limit": "Single asset only; descriptive bounded samples; not a cohort-level QC decision or model validation."
+              "asset_count_requested": source["file_count_requested"],
+              "asset_count_inspected": source["file_count_inspected"],
+              "asset_count_failed": source["file_count_failed"],
+              "unique_subject_count_observed": len(ids),
+              "participant_group_labels_are_ephemeral_ordinals": True,
+              "records": records,
+              "raw_data_in_artifact": False,
+              "subject_identifiers_in_artifact": False,
+              "interpretation_limit": "Small multi-asset technical pilot only; archive subject grouping is provisional until cohort-wide metadata and donor/cell relationships are audited. No model fitting or biological validation."
           }
           Path("reports/pilot-audit-public.json").write_text(
               json.dumps(safe, indent=2, sort_keys=True) + "\n"
@@ -110,10 +175,10 @@ jobs:
           rm -f reports/pilot-audit-internal.json reports/pilot-audit-internal.csv
           rm -rf /tmp/hf-neuro-data
 
-      - name: Upload de-identified audit summary
+      - name: Upload de-identified multi-asset pilot summary
         uses: actions/upload-artifact@v4
         with:
-          name: hf-neuro-dandi-000636-pilot-audit
+          name: hf-neuro-dandi-000636-multi-asset-pilot
           path: reports/pilot-audit-public.json
           if-no-files-found: error
           retention-days: 14
