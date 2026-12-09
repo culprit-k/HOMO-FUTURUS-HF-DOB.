@@ -123,6 +123,13 @@
 - Added `POST /api/cardiovascular/windkessel` and analytic tests.
 - Remaining: realistic ventricular ejection waveform, multi-compartment vascular beds, pulmonary circulation, autoregulation, baroreflex and parameter validation against external datasets.
 
+
+### 0.5d — HF-ORGANISM N5.4 renal solute mass-balance reference
+- Added explicit filtered-load and urinary-excretion accounting with unit conversion from mL/min × mmol/L to mmol/min.
+- Added net tubular reabsorption/secretion residual and fractional excretion with correct zero-filtered-load handling.
+- Added API `POST /api/renal/solute-balance`, renal state variables and analytic edge-case tests.
+- Remaining: nephron segment transport, renal blood-flow autoregulation, tubuloglomerular feedback, medullary concentration, sodium/water balance and hormonal regulation.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Build respiratory, renal, endocrine, immune, digestive, metabolic, reproductive, musculoskeletal and other peripheral modules.
 - Integrate neural-autonomic, neuroendocrine, neuroimmune, sensory, gut-brain and brain–body couplings.
