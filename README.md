@@ -26,14 +26,17 @@ The programme spans physics, mathematics, chemistry, thermodynamics, biology, ge
 - **HF-CORE:** provenance metadata primitive for units, biological scale and evidence class.
 - Research charter, multiscale architecture, AI strategy, evidence policy, experiment protocols and reproducibility guidance.
 
-### HF-NEURO N2 software milestone
-- Desk audit of human neuronal Patch-seq DANDI datasets and simulator options.
-- Reproducible donor-grouped benchmark specification.
-- Optional PyNWB ingestion tool for asset checksums, subject metadata, intracellular series, sweep IDs, units, timebase and electrode metadata.
-- Optional bounded descriptive signal QC and JSON/CSV report outputs.
-- Synthetic unit tests for provenance and QC behaviour.
+### HF-NEURO N2 — human neuronal data pilot
 
-This is a software milestone only. No real DANDI NWB asset has yet been parsed by the project, and there are no human-neuron benchmark results.
+- Audited public human Patch-seq datasets and simulator options; DANDI:000636 selected as the leading pilot cohort.
+- Implemented optional PyNWB inventory, provenance capture, legacy SweepTable reference traversal, modern ICEphys table inventory and NWB conversion-aware bounded QC.
+- Inspected two real DANDI:000636 NWB 2.3.0 assets: 226 series, 113 sweep groups, 96 current-clamp pairs and 17 voltage-clamp pairs.
+- Applied NWB conversion/offset and sampled 2,092,850 bounded strided values; all sampled values were finite. Both files remain `requires_manual_review`.
+- Verified an exact NWB `session_id` → Allen metadata `nwb_id` crosswalk for both assets. This resolves two specimen/cell groups and two donor groups in the pilot. Each matched `Has_ephys=TRUE` and one reference electrophysiology feature row (93 columns, 90 non-empty values).
+- Original Allen donor/specimen identifiers and feature values are not redistributed; committed manifests use sample-local ordinal pseudonyms.
+- Synthetic tests cover provenance, unit conversion, table mapping, metadata field inventory and CLI behaviour.
+
+**Scientific boundary:** DANDI:000636 version `0.241120.0510` is marked DRAFT. This is a two-asset technical/data-linkage pilot, not a cohort-wide QC, feature-extraction benchmark, human-neuron model fit or biological validation. The Allen companion metadata repository has a separate non-commercial licence. No cognitive or consciousness claims are made.
 
 ## Research documentation
 
