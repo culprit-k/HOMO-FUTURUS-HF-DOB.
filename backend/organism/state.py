@@ -10,7 +10,7 @@ from typing import Mapping
 
 from backend.universe.ontology import (
     AMOUNT, CHARGE, DIMENSIONLESS, ENERGY, LENGTH, MASS, PRESSURE,
-    TEMPERATURE, TIME, Domain, EvidenceClass, Quantity,
+    TEMPERATURE, TIME, Dimension, Domain, EvidenceClass, Quantity,
 )
 from backend.universe.units import DEFAULT_UNITS, UnitRegistry
 from .systems import build_reference_organism_registry
@@ -36,7 +36,7 @@ class PhysiologicalVariable:
     variable_id: str
     name: str
     unit: str
-    dimension: object
+    dimension: Dimension
     owning_systems: tuple[str, ...]
     compartments: tuple[str, ...]
     domain: Domain
@@ -82,7 +82,7 @@ class PhysiologicalStateRegistry:
         valid_system_ids: set[str] | None = None,
     ) -> None:
         self.units = units
-        self.valid_system_ids = valid_system_ids or set(build_reference_organism_registry().systems)
+        self.valid_system_ids = set(build_reference_organism_registry().systems) if valid_system_ids is None else valid_system_ids
         self.variables: dict[str, PhysiologicalVariable] = {}
 
     def add_variable(self, variable: PhysiologicalVariable) -> None:
