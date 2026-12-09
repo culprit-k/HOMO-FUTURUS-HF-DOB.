@@ -195,7 +195,7 @@ def test_respiratory_gas_exchange_reference_api_returns_analytic_estimates():
     assert payload["model"] == "hf_dob_steady_state_alveolar_gas_exchange_reference"
     assert payload["outputs"]["estimated_alveolar_co2_partial_pressure_mmhg"] == 41.0952
     assert payload["outputs"]["estimated_alveolar_oxygen_partial_pressure_mmhg"] == 98.361
-    assert "no ventilation-perfusion heterogeneity" in payload["limitations"]
+    assert "no V/Q mismatch" in payload["limitations"]
 
 
 def test_respiratory_gas_exchange_api_rejects_invalid_pressure_and_ventilation():
