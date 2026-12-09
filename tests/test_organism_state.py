@@ -56,7 +56,7 @@ def test_state_frame_rejects_wrong_dimensions_and_unknown_variables():
     unknown = PhysiologicalStateFrame(
         "subject", "Homo sapiens", "adult", 1.0,
         (PhysiologicalObservation(
-            "unknown_variable", Quantity(1.0, "1", MASS * 0 + MASS),
+            "unknown_variable", Quantity(1.0, "kg", MASS),
             EvidenceClass.SIMULATED, "test_solver", 1.0,
         ),),
     )
