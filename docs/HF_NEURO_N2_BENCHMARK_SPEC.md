@@ -122,7 +122,7 @@ Each experiment must record:
 - Dataset desk audit: completed; see [OPEN_HUMAN_NEURON_DATASET_AUDIT.md](OPEN_HUMAN_NEURON_DATASET_AUDIT.md).
 - Raw NWB inspection: two DANDI:000636 assets parsed (NWB 2.3.0); 113 legacy SweepTable groups verified (96 current-clamp pairs and 17 voltage-clamp pairs). Table-derived pairings agree with series-level sweep-number checks.
 - Subject grouping: two distinct archive-provided NWB subject IDs observed in this two-file sample; original identifiers are omitted from the public report.
-- Cell grouping: no populated electrode.cell_id values were observed in either file. An Allen Institute companion metadata table exposes candidate specimen/cell/donor/nwb_id keys; the crosswalk is being tested against NWB file/session/subject identifiers before any cell-level manifest is accepted.
+- Cell/donor grouping: electrode.cell_id is absent, but the exact NWB session_id → Allen nwb_id crosswalk succeeded for both assets, mapping one specimen/cell and one donor per asset. Each maps to one Has_ephys=TRUE row and one reference electrophysiology feature row (93 columns; 90 non-empty). This is a two-asset pilot manifest, not cohort-wide validation.
 - Signal sampling: 2,092,850 bounded strided values sampled; all were finite. NWB conversion/offset metadata were applied before summary calculations.
 - QC manifest: two-asset technical report exists; no cohort-wide, donor/cell-level or manually adjudicated QC manifest yet.
 - Model fitting: not started.
