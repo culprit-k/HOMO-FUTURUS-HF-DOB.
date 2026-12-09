@@ -5,9 +5,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, PhysiologicalStateFrameRequest, RespiratoryGasExchangeRequest, SimulationRequest, UnitConversionRequest)
+from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, PhysiologicalStateFrameRequest, RespiratoryGasExchangeRequest, SimulationRequest, UnitConversionRequest, WindkesselRequest)
 from .simulation import run_wright_fisher_demo
 from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
+from .cardiovascular_windkessel import WindkesselInputs, simulate_two_element_windkessel
 from .respiratory import RespiratoryGasExchangeInputs, calculate_respiratory_gas_exchange
 from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_huxley
 from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_balance
@@ -156,6 +157,17 @@ def cardiovascular(request: CardiovascularRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+
+
+
+
+@app.post("/api/cardiovascular/windkessel")
+def cardiovascular_windkessel(request: WindkesselRequest):
+    """Return one analytic periodic cycle from a two-element Windkessel model."""
+    try:
+        return simulate_two_element_windkessel(WindkesselInputs(**request.model_dump()))
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/respiratory/gas-exchange-reference")

@@ -216,3 +216,20 @@ def test_organism_state_schema_includes_respiratory_gas_exchange_variables():
     assert {"alveolar_ventilation", "carbon_dioxide_production",
             "arterial_co2_partial_pressure", "alveolar_oxygen_partial_pressure",
             "inspired_oxygen_fraction"} <= ids
+
+
+def test_cardiovascular_windkessel_api_returns_periodic_pressure_waveform():
+    response = client.post("/api/cardiovascular/windkessel", json={"samples_per_cycle": 20})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["model"] == "hf_dob_two_element_windkessel_periodic_reference"
+    assert payload["outputs"]["mean_arterial_pressure_mmhg"] == 93.2
+    assert len(payload["waveform"]["time_s"]) == 21
+    assert payload["outputs"]["cycle_start_pressure_mmhg"] == payload["outputs"]["cycle_end_pressure_mmhg"]
+
+
+def test_cardiovascular_windkessel_api_rejects_invalid_ejection_fraction():
+    response = client.post("/api/cardiovascular/windkessel", json={
+        "systolic_ejection_fraction": 0.8
+    })
+    assert response.status_code == 422
