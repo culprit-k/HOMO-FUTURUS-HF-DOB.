@@ -113,3 +113,8 @@ Archive counts below are the DANDI landing-page metadata observed on the audit d
 
 
 - [Two-asset pilot report](../reports/HF_NEURO_DANDI_000636_MULTI_ASSET_PILOT_2026-12-09.md)
+
+
+## Companion cell metadata source
+
+The official [Allen Institute human_patchseq_gaba repository](https://github.com/AllenInstitute/human_patchseq_gaba) contains `LeeDalley_manuscript_metadata_v2.csv`, with `specimen_id_x`, `cell_name`, `Donor`, transcriptomic annotation and `nwb_id` fields, plus the associated electrophysiology feature table. The CSV is pinned in the audit workflow at commit `5eb357a1cea246c7c847b5608a8fc7e87ea95b58`. Its repository LICENSE is an Allen Institute Software License with a non-commercial restriction; this is separate from the DANDI CC-BY-4.0 licence. The CSV is not rehosted. The automated crosswalk compares NWB file/session/subject identifiers and filenames to candidate metadata keys and reports only aggregate match counts. See [NWB workflow](HF_NEURO_NWB_INGESTION_QC.md) for the exact method and licence boundary.
