@@ -5,17 +5,18 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, SimulationRequest, UnitConversionRequest)
+from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, PhysiologicalStateFrameRequest, SimulationRequest, UnitConversionRequest)
 from .simulation import run_wright_fisher_demo
 from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
 from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_huxley
 from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_balance
 from .chemistry.mass_action import ReactionNetwork, simulate_mass_action
-from .universe.ontology import Quantity, build_reference_registry
+from .universe.ontology import EvidenceClass, Quantity, build_reference_registry
 from .universe.equations import build_reference_equation_registry
 from .universe.units import DEFAULT_UNITS
 from .universe.conservation import evaluate_conservation_balance
 from .organism.systems import build_reference_organism_registry
+from .organism.state import (PhysiologicalObservation, PhysiologicalStateFrame, build_reference_state_registry)
 
 STATIC = Path(__file__).resolve().parent / "static"
 app = FastAPI(title="HOMO FUTURUS HF-DOB", version="0.4.0", description="Evidence-aware multiscale computational research prototype; not a validated human digital twin or complete model of the universe.")
@@ -79,6 +80,44 @@ def physics_conservation_balance(request: ConservationBalanceRequest):
 def organism_systems():
     """Return the whole-organism system atlas and explicit coupling map."""
     return build_reference_organism_registry().to_dict()
+
+
+
+@app.get("/api/organism/state-schema")
+def organism_state_schema():
+    """Return the unit-aware shared physiological variable schema."""
+    return build_reference_state_registry().to_dict()
+
+
+@app.post("/api/organism/validate-state")
+def organism_validate_state(request: PhysiologicalStateFrameRequest):
+    """Validate a cross-system state frame; does not interpret clinical meaning."""
+    try:
+        registry = build_reference_state_registry()
+        observations = []
+        for item in request.observations:
+            unit = DEFAULT_UNITS.definition(item.unit)
+            observations.append(PhysiologicalObservation(
+                variable_id=item.variable_id,
+                value=Quantity(item.value, item.unit, unit.dimension, item.uncertainty),
+                evidence=EvidenceClass(item.evidence),
+                measurement_method=item.measurement_method,
+                time_s=item.time_s,
+                provenance=item.provenance,
+                context=item.context,
+            ))
+        frame = PhysiologicalStateFrame(
+            organism_id=request.organism_id,
+            species=request.species,
+            life_stage=request.life_stage,
+            time_s=request.time_s,
+            observations=tuple(observations),
+            sex_context=request.sex_context,
+            environment_context=request.environment_context,
+        )
+        return registry.validate_frame(frame)
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/api/reference-organism")
