@@ -5,10 +5,10 @@ from backend.main import app
 client = TestClient(app)
 
 
-def test_health_reports_hf_dob_03():
+def test_health_reports_hf_dob_04():
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json()["version"] == "0.3.0"
+    assert response.json()["version"] == "0.4.0"
 
 
 def test_laboratory_route_serves_dashboard():
