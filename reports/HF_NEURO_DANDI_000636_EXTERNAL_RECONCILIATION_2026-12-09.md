@@ -72,7 +72,7 @@ Thus 79 files contain 200 kHz sweeps, and two files contain mixed sampling rates
 
 **Decision:** do not automatically exclude 200 kHz or mixed-rate files. Preserve the native sampling rate, record it per series, and ask the data maintainers to clarify the 50 kHz Methods statement versus the 200 kHz files. Any resampling must be explicit, anti-aliased, versioned, and validated against native-rate feature extraction. The one unresolved-rate file must remain flagged.
 
-A new standard-library-only tool, `scripts/hf_neuro_sampling_rate_audit.py`, aggregates sampling-rate distributions from the existing NWB audit JSON outputs. It emits aggregate counts only, exports no asset or subject identifiers, and marks deviations for review rather than excluding files. Four synthetic tests cover expected, out-of-spec, mixed, missing, duplicate, and invalid-rate cases.
+A new standard-library-only tool, `scripts/hf_neuro_sampling_rate_audit.py`, aggregates sampling-rate distributions from the existing NWB audit JSON outputs. It emits aggregate counts only, exports no asset or subject identifiers, and marks deviations for review rather than excluding files. Five synthetic tests cover expected, out-of-spec, mixed, missing, duplicate, and invalid-rate cases.
 
 ## NWB label limitations
 
