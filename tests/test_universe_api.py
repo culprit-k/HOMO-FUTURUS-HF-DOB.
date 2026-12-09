@@ -14,3 +14,6 @@ def test_universe_ontology_api_payload_is_json_serializable():
     assert "genetics" in payload["audit"]["domains"]
     assert "neuroscience" in payload["audit"]["domains"]
     assert "astronomy" in payload["audit"]["domains"]
+    assert "mathematics" in payload["audit"]["domains"]
+    assert "computational_science" in payload["audit"]["domains"]
+    assert "artificial_intelligence" in payload["audit"]["domains"]
