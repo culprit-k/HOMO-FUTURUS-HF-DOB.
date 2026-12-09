@@ -120,7 +120,8 @@ Each experiment must record:
 ## 12. Current status
 
 - Dataset desk audit: completed; see [OPEN_HUMAN_NEURON_DATASET_AUDIT.md](OPEN_HUMAN_NEURON_DATASET_AUDIT.md).
-- Raw NWB inspection: one DANDI:000636 asset parsed (NWB 2.3.0); legacy SweepTable references verified for 61 sweep groups (51 current-clamp pairs and 10 voltage-clamp pairs).
+- Raw NWB inspection: one DANDI:000636 asset parsed (NWB 2.3.0); legacy SweepTable references verified for 61 sweep groups (51 current-clamp pairs and 10 voltage-clamp pairs). Table-derived current-clamp pairs agree with the series-level sweep-number cross-check.
+- Signal sampling: 1,131,990 bounded strided values sampled; all were finite. NWB conversion/offset metadata were applied before summary calculations.
 - QC manifest: one-asset technical report exists; no cohort-wide, donor-level or manually adjudicated QC manifest yet.
 - Model fitting: not started.
 - Human-cell benchmark results: none.
