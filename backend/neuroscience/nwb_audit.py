@@ -245,6 +245,7 @@ def _nwb_file_version(path: Path, fallback: Any = None) -> str | None:
 def _icephys_table_summary(nwbfile: Any) -> dict[str, Any]:
     """Summarise NWB intracellular-recording hierarchy without exporting row values."""
     names = (
+        "sweep_table",
         "intracellular_recordings",
         "icephys_simultaneous_recordings",
         "icephys_sequential_recordings",
