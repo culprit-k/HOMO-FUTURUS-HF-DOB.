@@ -37,6 +37,9 @@ def test_dandi_crosswalk_groups_sessions_into_cells_and_donors():
     assert summary["unique_cell_specimens_matched"] == 2
     assert summary["unique_donors_matched"] == 2
     assert summary["matched_cells_with_ephys_feature_row"] == 2
+    assert summary["matched_assets_has_ephys_true"] == 3
+    assert summary["matched_assets_has_ephys_false"] == 0
+    assert summary["unique_cells_has_ephys_true"] == 2
 
     first, second, third = result["asset_records"][:3]
     assert first["cell_group"] == second["cell_group"]
