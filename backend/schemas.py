@@ -49,3 +49,21 @@ class MassActionRequest(BaseModel):
     duration_s: float = Field(gt=0.0, le=10000.0)
     dt_s: float = Field(ge=1e-6, le=1.0)
     sample_every: int = Field(default=1, ge=1, le=100000)
+
+
+class UnitConversionRequest(BaseModel):
+    value: float
+    source_unit: str = Field(min_length=1, max_length=24)
+    target_unit: str = Field(min_length=1, max_length=24)
+    uncertainty: float | None = Field(default=None, ge=0.0)
+
+
+class ConservationBalanceRequest(BaseModel):
+    initial_value: float
+    initial_unit: str = Field(min_length=1, max_length=24)
+    final_value: float
+    final_unit: str = Field(min_length=1, max_length=24)
+    net_external_change: float
+    external_unit: str = Field(min_length=1, max_length=24)
+    absolute_tolerance_si: float = Field(default=1e-9, ge=0.0)
+    relative_tolerance: float = Field(default=1e-8, ge=0.0)
