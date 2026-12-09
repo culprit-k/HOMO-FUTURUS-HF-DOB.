@@ -1,10 +1,14 @@
 # HOMO FUTURUS — HF-DOB 0.4 research milestone
 
-**Digital Organism Builder:** an evidence-aware multiscale computational research platform for studying human biology, brain function, whole-organism integration and conditional human-descended evolutionary scenarios.
+**Digital Organism Builder:** an open-world, evidence-aware multiscale computational research platform spanning physical reality, chemistry, thermodynamics, biology, genetics, brain function, whole-organism integration, environmental systems and conditional evolutionary scenarios. The ontology is extensible; it is not an exhaustive catalogue or complete simulation of the universe.
 
 ## Scientific priority
 
 The programme spans physics, mathematics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, evolution and AI. **HF-NEURO (brain and cognitive systems) is the highest-priority scientific workstream**, while the whole organism remains the modelling context.
+
+## Scientific scope and universe ontology
+
+The programme explicitly spans mathematics, classical and quantum physics, chemistry, thermodynamics, molecular/cellular/evolutionary biology, genetics, neuroscience, physiology, ecology, Earth science, astronomy/cosmology, computational science and AI. A typed open-world entity/interaction registry now covers representative scales from subatomic to cosmic, with SI dimensional algebra, provenance and validation contracts. See [Universe ontology and multiphysics contract](docs/UNIVERSE_ONTOLOGY_AND_MULTIPHYSICS.md). The starter ontology is available through `GET /api/universe/ontology`; it is a framework for extension, not a complete model of all entities in the universe.
 
 ## Current capabilities
 
