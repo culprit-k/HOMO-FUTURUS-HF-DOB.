@@ -17,6 +17,7 @@ from .universe.units import DEFAULT_UNITS
 from .universe.conservation import evaluate_conservation_balance
 from .organism.systems import build_reference_organism_registry
 from .organism.state import (PhysiologicalObservation, PhysiologicalStateFrame, build_reference_state_registry)
+from .organism.coupling import build_reference_coupling_registry
 
 STATIC = Path(__file__).resolve().parent / "static"
 app = FastAPI(title="HOMO FUTURUS HF-DOB", version="0.4.0", description="Evidence-aware multiscale computational research prototype; not a validated human digital twin or complete model of the universe.")
@@ -118,6 +119,12 @@ def organism_validate_state(request: PhysiologicalStateFrameRequest):
         return registry.validate_frame(frame)
     except (ValueError, ArithmeticError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/organism/coupling-schema")
+def organism_coupling_schema():
+    """Return explicit cross-system variable transfer contracts."""
+    return build_reference_coupling_registry().to_dict()
 
 
 @app.get("/api/reference-organism")
