@@ -87,6 +87,12 @@ The unit and conservation tools are foundational utilities, not universal physic
 - Defined a staged equation, parameter-provenance, benchmark and data-governance gate before implementation.
 - No new physiological equations are enabled in this audit milestone.
 
+### HF-ORGANISM N5.2 — respiratory gas-exchange reference
+- Added steady-state alveolar ventilation, humidified inspired oxygen and simplified alveolar gas equations with explicit unit conventions.
+- Added a reference API endpoint and analytic tests.
+- Extended the common organism state schema with eight respiratory/gas-exchange variables.
+- This is an analytic reference component, not a dynamic lung model or clinical tool.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
@@ -106,6 +112,7 @@ The unit and conservation tools are foundational utilities, not universal physic
 - [Cross-system coupling contracts](docs/HF_ORGANISM_N3_COUPLING_CONTRACTS.md)
 - [Multi-rate scheduler](docs/HF_ORGANISM_N4_MULTIRATE_SCHEDULER.md)
 - [N5 cardiorespiratory and cardiorenal evidence audit](docs/HF_ORGANISM_N5_EVIDENCE_AUDIT.md)
+- [N5.2 respiratory gas-exchange reference](docs/HF_ORGANISM_N5_2_RESPIRATORY_REFERENCE.md)
 - [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application

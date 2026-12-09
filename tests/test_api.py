@@ -186,3 +186,33 @@ def test_organism_coupling_schema_endpoint_exposes_validated_interfaces():
     assert {"autonomic_heart_rate", "renal_pressure_natriuresis",
             "gut_liver_glucose"} <= ids
     assert "no feedback equations are executed" in payload["limitations"]
+
+
+def test_respiratory_gas_exchange_reference_api_returns_analytic_estimates():
+    response = client.post("/api/respiratory/gas-exchange-reference", json={})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["model"] == "hf_dob_steady_state_alveolar_gas_exchange_reference"
+    assert payload["outputs"]["estimated_alveolar_co2_partial_pressure_mmhg"] == 41.0952
+    assert payload["outputs"]["estimated_alveolar_oxygen_partial_pressure_mmhg"] == 98.361
+    assert any("no ventilation-perfusion heterogeneity" in item for item in payload["limitations"])
+
+
+def test_respiratory_gas_exchange_api_rejects_invalid_pressure_and_ventilation():
+    pressure = client.post("/api/respiratory/gas-exchange-reference", json={
+        "barometric_pressure_mmhg": 40
+    })
+    ventilation = client.post("/api/respiratory/gas-exchange-reference", json={
+        "alveolar_ventilation_l_min_btps": 0
+    })
+    assert pressure.status_code == 422
+    assert ventilation.status_code == 422
+
+
+def test_organism_state_schema_includes_respiratory_gas_exchange_variables():
+    response = client.get("/api/organism/state-schema")
+    assert response.status_code == 200
+    ids = {item["variable_id"] for item in response.json()["variables"]}
+    assert {"alveolar_ventilation", "carbon_dioxide_production",
+            "arterial_co2_partial_pressure", "alveolar_oxygen_partial_pressure",
+            "inspired_oxygen_fraction"} <= ids

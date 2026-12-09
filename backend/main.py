@@ -5,9 +5,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, PhysiologicalStateFrameRequest, SimulationRequest, UnitConversionRequest)
+from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, PhysiologicalStateFrameRequest, RespiratoryGasExchangeRequest, SimulationRequest, UnitConversionRequest)
 from .simulation import run_wright_fisher_demo
 from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
+from .respiratory import RespiratoryGasExchangeInputs, calculate_respiratory_gas_exchange
 from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_huxley
 from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_balance
 from .chemistry.mass_action import ReactionNetwork, simulate_mass_action
@@ -152,6 +153,19 @@ def cardiovascular(request: CardiovascularRequest):
     try:
         return calculate_cardiovascular_state(CardiovascularInputs(**request.model_dump()))
     except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+
+
+@app.post("/api/respiratory/gas-exchange-reference")
+def respiratory_gas_exchange_reference(request: RespiratoryGasExchangeRequest):
+    """Evaluate steady-state alveolar ventilation and simplified gas equations."""
+    try:
+        return calculate_respiratory_gas_exchange(
+            RespiratoryGasExchangeInputs(**request.model_dump())
+        )
+    except (ValueError, ArithmeticError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 

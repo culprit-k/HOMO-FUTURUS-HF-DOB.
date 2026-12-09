@@ -108,6 +108,14 @@
 - No new physiological equation or clinical dataset has been enabled or ingested.
 - Next: add sourced respiratory state variables and implement a minimal analytic gas-exchange reference component with explicit assumptions and unit tests.
 
+
+### 0.5b — HF-ORGANISM N5.2 respiratory analytic reference
+- Added alveolar ventilation relation, humidified inspired oxygen pressure and simplified alveolar gas equation with explicit STPD/BTPS and pressure assumptions.
+- Added API `POST /api/respiratory/gas-exchange-reference`.
+- Extended state schema with eight respiratory/gas-exchange variables.
+- Added analytic, domain-validation and API tests.
+- Remaining: dead-space partition, V/Q distribution, gas diffusion, haemoglobin oxygen carriage, respiratory mechanics and dynamic control; these require separate sourced models and validation.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Build respiratory, renal, endocrine, immune, digestive, metabolic, reproductive, musculoskeletal and other peripheral modules.
 - Integrate neural-autonomic, neuroendocrine, neuroimmune, sensory, gut-brain and brain–body couplings.
