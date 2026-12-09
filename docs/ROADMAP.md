@@ -34,7 +34,9 @@
 - Completed: verified legacy SweepTable references for 113 sweep groups (96 current-clamp and 17 voltage-clamp pairs); modern ICEphys tables were absent in both files.
 - Completed: observed two distinct archive subject IDs; electrode.cell_id was absent, but exact NWB session_id → Allen nwb_id crosswalk mapped two specimen/cell groups and two donor groups. Each matched one Has_ephys=TRUE row and one electrophysiology feature-table row.
 - Completed: applied NWB conversion/offset before bounded descriptive signal QC; 2,092,850 strided samples were finite. Raw assets and companion CSVs were removed from the ephemeral runner; only de-identified aggregate reports and pseudonymised manifests were retained.
-- Next: verify a stable DANDI release; expand the crosswalk and manual QC to a representative multi-asset cohort; audit protocol/electrode metadata and freeze QC rules. The companion metadata has a separate non-commercial licence.
+- Completed: full 706-asset manifest retrieval and provisional crosswalk; 690 specimen IDs and 102 donors mapped, 16 assets unmatched, one duplicate row group safely collapsed. Four raw NWB files were parsed to validate session-token matching and edge cases.
+- Open: archive count reconciliation (616 cells/109 subjects vs 690 mapped specimens/102 donors and the 778-neuron paper cohort), 16 unmatched assets, 7 subject folders without donor mapping, DRAFT version status and protocol-specific QC.
+- Next: resolve the source-count and identity gaps with data maintainers, validate additional raw assets, then freeze cohort QC rules. The companion metadata has a separate non-commercial licence.
 - Set protocol-specific QC thresholds before feature extraction.
 
 ### 0.4d — Human neuronal benchmark (blocked until cohort-level 0.4c gates pass)
