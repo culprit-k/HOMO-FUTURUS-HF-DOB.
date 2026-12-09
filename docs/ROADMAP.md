@@ -34,7 +34,7 @@
 - Completed: verified legacy SweepTable references for 113 sweep groups (96 current-clamp and 17 voltage-clamp pairs); modern ICEphys tables were absent in both files.
 - Completed: observed two distinct archive subject IDs, but no populated electrode.cell_id values; do not infer cell counts from sweeps.
 - Completed: applied NWB conversion/offset before bounded descriptive signal QC; 2,092,850 strided samples were finite. Raw assets were removed from the ephemeral runner; only a de-identified aggregate report was retained.
-- Next: verify a stable DANDI release, inspect source protocol/electrode and Patch-seq processing metadata for cell identifiers, and expand to a representative multi-asset cohort QC manifest.
+- Next: verify a stable DANDI release; test the Allen Institute companion metadata crosswalk against NWB identifiers; inspect Patch-seq processing/protocol metadata; and expand to a representative multi-asset cohort QC manifest. The companion metadata has a separate non-commercial licence.
 - Set protocol-specific QC thresholds before feature extraction.
 
 ### 0.4d — Human neuronal benchmark (blocked until cohort-level 0.4c gates pass)
