@@ -386,6 +386,13 @@ def inspect_nwb_file(
     if responses and any(item["timebase"]["sampling_rate_hz"] is None for item in responses):
         flags.append("CURRENT_CLAMP_RESPONSE_TIMEBASE_UNRESOLVED")
 
+    sweep_table = icephys_tables.get("sweep_table", {})
+    table_current_pairs = sweep_table.get("current_clamp_paired_sweep_numbers")
+    table_voltage_pairs = sweep_table.get("voltage_clamp_paired_sweep_numbers")
+    if table_current_pairs is not None and response_count and stimulus_count:
+        if sorted(table_current_pairs) != matched:
+            flags.append("SWEEP_TABLE_AND_SERIES_SWEEP_NUMBERS_DISAGREE")
+
     return {
         "schema_version": "hf_neuro_nwb_audit_0.1",
         "analysis_status": "bounded_signal_qc" if config.scan_signal_data else "metadata_only",
@@ -409,6 +416,8 @@ def inspect_nwb_file(
             "voltage_clamp_response_count": sum(item["category"] == "voltage_clamp_response" for item in series),
             "voltage_clamp_stimulus_count": sum(item["category"] == "voltage_clamp_stimulus" for item in series),
             "matched_current_clamp_sweep_ids": matched,
+            "sweep_table_current_clamp_paired_sweep_ids": table_current_pairs,
+            "sweep_table_voltage_clamp_paired_sweep_ids": table_voltage_pairs,
         },
         "qc": {"flags": flags, "status": "requires_manual_review", "not_an_eligibility_or_exclusion_decision": True},
         "limitations": [
