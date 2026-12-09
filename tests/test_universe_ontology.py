@@ -58,7 +58,7 @@ def test_reference_registry_spans_micro_to_cosmic_scales_and_domains():
     assert audit["entity_count"] >= 14
     assert "subatomic" in audit["scales"]
     assert "cosmic" in audit["scales"]
-    assert Domain.NEUROSCIENCE in [e for e in Domain]
+    assert registry.entities_in_domain(Domain.NEUROSCIENCE)
     assert registry.entities_in_domain(Domain.GENETICS)
     assert registry.entities_in_domain(Domain.ASTRONOMY)
     assert registry.interactions_in_domain(Domain.THERMODYNAMICS)
