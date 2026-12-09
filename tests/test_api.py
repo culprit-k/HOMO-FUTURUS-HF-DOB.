@@ -107,3 +107,13 @@ def test_physics_conservation_balance_endpoint_reports_failed_balance():
     })
     assert response.status_code == 200
     assert response.json()["passed"] is False
+
+
+def test_universe_equations_endpoint_returns_curated_metadata():
+    response = client.get("/api/universe/equations")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["equation_count"] == 1
+    assert payload["equations"][0]["equation_id"] == "first_order_decay"
+    assert "assumptions" in payload["equations"][0]
+    assert "validity_domain" in payload["equations"][0]
