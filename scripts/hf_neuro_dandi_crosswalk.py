@@ -81,7 +81,14 @@ def build_crosswalk(
         elif not rows:
             status = "no_nwb_id_match"
         elif len(rows) > 1:
-            status = "ambiguous_nwb_id_match"
+            specimen_donor_pairs = {
+                ((row.get("specimen_id_x") or "").strip(), (row.get("Donor") or "").strip())
+                for row in rows
+            }
+            if len(specimen_donor_pairs) == 1 and all(specimen_donor_pairs.pop()):
+                status = "matched_duplicate_metadata_rows_collapsed"
+            else:
+                status = "ambiguous_nwb_id_match"
         else:
             row = rows[0]
             if not (row.get("specimen_id_x") or "").strip() or not (row.get("Donor") or "").strip():
@@ -89,7 +96,7 @@ def build_crosswalk(
             else:
                 status = "matched"
 
-        row = rows[0] if len(rows) == 1 else {}
+        row = rows[0] if rows and status in ("matched", "matched_duplicate_metadata_rows_collapsed") else {}
         specimen_id = (row.get("specimen_id_x") or "").strip()
         donor_id = (row.get("Donor") or "").strip()
         provisional.append({
@@ -100,17 +107,18 @@ def build_crosswalk(
             "session_id": session_id,
             "subject_token": subject_token,
             "match_status": status,
-            "specimen_id": specimen_id if status == "matched" else "",
-            "donor_id": donor_id if status == "matched" else "",
-            "has_ephys": (row.get("Has_ephys") or "").strip().lower() == "true" if status == "matched" else None,
-            "transcriptomic_annotation_available": bool((row.get("Transcriptomic_type ") or "").strip()) if status == "matched" else False,
-            "ephys_feature_row_match": specimen_id in ephys_specimens if status == "matched" else False,
+            "metadata_rows_matched": len(rows),
+            "specimen_id": specimen_id if status in ("matched", "matched_duplicate_metadata_rows_collapsed") else "",
+            "donor_id": donor_id if status in ("matched", "matched_duplicate_metadata_rows_collapsed") else "",
+            "has_ephys": (row.get("Has_ephys") or "").strip().lower() == "true" if status in ("matched", "matched_duplicate_metadata_rows_collapsed") else None,
+            "transcriptomic_annotation_available": bool((row.get("Transcriptomic_type ") or "").strip()) if status in ("matched", "matched_duplicate_metadata_rows_collapsed") else False,
+            "ephys_feature_row_match": specimen_id in ephys_specimens if status in ("matched", "matched_duplicate_metadata_rows_collapsed") else False,
         })
 
     subject_values = sorted({row["subject_token"] for row in provisional if row["subject_token"]})
     matched_subject_values = sorted({
         row["subject_token"] for row in provisional
-        if row["match_status"] == "matched" and row["subject_token"]
+        if row["match_status"] in ("matched", "matched_duplicate_metadata_rows_collapsed") and row["subject_token"]
     })
     cell_values = sorted({row["specimen_id"] for row in provisional if row["specimen_id"]})
     donor_values = sorted({row["donor_id"] for row in provisional if row["donor_id"]})
@@ -121,7 +129,7 @@ def build_crosswalk(
     asset_records = []
     cell_accumulator: dict[str, dict[str, Any]] = {}
     for row in provisional:
-        matched = row["match_status"] == "matched"
+        matched = row["match_status"] in ("matched", "matched_duplicate_metadata_rows_collapsed")
         cell_label = cell_labels.get(row["specimen_id"], "") if matched else ""
         donor_label = donor_labels.get(row["donor_id"], "") if matched else ""
         subject_label = subject_labels.get(row["subject_token"], "") if row["subject_token"] else ""
@@ -133,6 +141,7 @@ def build_crosswalk(
             "cell_group": cell_label,
             "donor_group": donor_label,
             "crosswalk_status": row["match_status"],
+            "metadata_rows_matched": row["metadata_rows_matched"],
             "has_ephys": row["has_ephys"],
             "transcriptomic_annotation_available": row["transcriptomic_annotation_available"],
             "ephys_feature_row_match": row["ephys_feature_row_match"],
@@ -220,7 +229,8 @@ def build_crosswalk(
         "asset_count_total": len(assets),
         "nwb_asset_count": len(nwb_rows),
         "nwb_assets_with_session_token": sum(bool(row["session_id"]) for row in nwb_rows),
-        "nwb_assets_matched": status_counts.get("matched", 0),
+        "nwb_assets_matched": status_counts.get("matched", 0) + status_counts.get("matched_duplicate_metadata_rows_collapsed", 0),
+        "nwb_assets_duplicate_metadata_rows_collapsed": status_counts.get("matched_duplicate_metadata_rows_collapsed", 0),
         "nwb_assets_unmatched": sum(
             count for status, count in status_counts.items()
             if status in ("missing_session_token", "no_nwb_id_match")
