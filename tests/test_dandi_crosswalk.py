@@ -104,5 +104,7 @@ def test_dandi_crosswalk_collapses_duplicate_rows_for_same_cell_and_donor():
     assert result["summary"]["nwb_assets_duplicate_metadata_rows_collapsed"] == 1
     assert result["summary"]["nwb_assets_ambiguous"] == 0
     assert result["summary"]["unique_cell_specimens_matched"] == 1
+    assert result["summary"]["matched_assets_has_ephys_true"] == 1
+    assert result["summary"]["unique_cells_has_ephys_true"] == 1
     assert result["asset_records"][0]["crosswalk_status"] == "matched_duplicate_metadata_rows_collapsed"
     assert result["asset_records"][0]["metadata_rows_matched"] == 2
