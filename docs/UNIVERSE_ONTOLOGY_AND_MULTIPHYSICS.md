@@ -44,7 +44,7 @@ Every numerical state variable must carry:
 3. Optional uncertainty.
 4. Evidence class and provenance at the entity or experiment level.
 
-Dimension algebra supports multiplication, division and powers. It is a dimensional-consistency check, not a complete unit-conversion engine. Unit conversion requires explicit conversion factors and reference conditions; never infer units from numeric magnitude.
+Dimension algebra supports multiplication, division and powers. The explicit unit registry in `backend/universe/units.py` converts registered units to compatible target units, propagates absolute uncertainty by the same scale factor, and rejects unknown or dimensionally incompatible units. It currently uses multiplicative conversions only; affine units such as degrees Celsius are intentionally excluded until offset-aware quantities are implemented. Never infer units from numeric magnitude.
 
 ## Interactions and multiphysics coupling
 
@@ -70,7 +70,7 @@ Where applicable, track:
 - Probability normalisation and population/genetic accounting.
 - Entropy production for thermodynamic models.
 
-Open systems may exchange matter and energy with their surroundings; conservation applies to the complete system plus its explicitly represented environment. Entropy is not generally conserved. The relevant balance law and control volume must be stated.
+Open systems may exchange matter and energy with their surroundings; conservation applies to the complete system plus its explicitly represented environment. The generic evaluator in `backend/universe/conservation.py` checks `final − initial − net_external_change = 0`, with signed external change and absolute/relative tolerances. It reports a residual; it cannot prove that a control volume, flux inventory or physical law was selected correctly. Entropy is not generally conserved. The relevant balance law and control volume must be stated.
 
 ## AI strategy
 
@@ -95,7 +95,7 @@ Implemented in `backend/universe/ontology.py`:
 - Endpoint, parent, duplicate-ID and interaction-timescale validation.
 - JSON-compatible audit/export representation.
 
-Not yet implemented: complete unit conversion, a general equation solver, quantum field simulation, relativistic spacetime simulation, universal chemical/biological catalogues, a complete human organism, or a unified theory. These remain separate research programmes requiring domain-specific mathematics, data and validation.
+Not yet implemented: affine unit conversion, a general equation solver, domain-specific conservation laws and automated flux extraction, quantum field simulation, relativistic spacetime simulation, universal chemical/biological catalogues, a complete human organism, or a unified theory. These remain separate research programmes requiring domain-specific mathematics, data and validation.
 
 ## Release rule
 
