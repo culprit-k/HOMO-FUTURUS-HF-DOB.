@@ -50,7 +50,7 @@ class MultiRateScheduler:
             raise ValueError(f"Duplicate process ID: {process.process_id}")
         if process.system_id not in self.systems.systems:
             raise ValueError(f"Unknown process system: {process.system_id}")
-        if not math.isfinite(process.interval_s) or process.interval_s <= 0:
+        if not math.isfinite(process.interval_s) or process.interval_s < 1e-12:
             raise ValueError("process interval must be finite and positive")
         if not math.isfinite(process.phase_s) or process.phase_s < 0 or process.phase_s >= process.interval_s:
             raise ValueError("process phase must be finite, non-negative and smaller than its interval")
@@ -88,6 +88,8 @@ class MultiRateScheduler:
             raise ValueError("max_events must be a positive integer")
         state: dict[str, Quantity] = {}
         for variable_id, value in initial_state.items():
+            if not isinstance(value, Quantity):
+                raise ValueError(f"Initial state for {variable_id} must be a Quantity")
             try:
                 spec = self.state.variables[variable_id]
             except KeyError as exc:
@@ -158,7 +160,10 @@ class MultiRateScheduler:
                 "commit_policy": "simultaneous_snapshot_then_atomic_update",
             })
             for process in due_processes:
-                next_due[process.process_id] = round(next_due[process.process_id] + process.interval_s, 12)
+                advanced = round(next_due[process.process_id] + process.interval_s, 12)
+                if advanced <= next_due[process.process_id]:
+                    raise ValueError("process interval is below scheduler time resolution")
+                next_due[process.process_id] = advanced
 
         return {
             "scheduler": "deterministic_multi_rate_snapshot_scheduler",
