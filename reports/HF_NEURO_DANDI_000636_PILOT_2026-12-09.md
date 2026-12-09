@@ -1,5 +1,7 @@
 # HF-NEURO — DANDI:000636 single-asset pilot report
 
+> Historical first-asset snapshot. The subsequent two-asset audit and verified Allen cell/donor crosswalk supersede this report. See [the multi-asset report](HF_NEURO_DANDI_000636_MULTI_ASSET_PILOT_2026-12-09.md) and [the pseudonymised cell/donor manifest](../data/provenance/hf_neuro_dandi_cell_donor_manifest.csv).
+
 **Audit date:** 2026-12-09  
 **Repository milestone:** HF-DOB 0.4c pilot  
 **Evidence class:** measured source-file metadata plus bounded, strided signal samples  
