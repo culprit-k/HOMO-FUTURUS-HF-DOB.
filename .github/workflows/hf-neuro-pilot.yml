@@ -120,6 +120,23 @@ jobs:
             --output reports/pilot-audit-internal.json \
             --csv-output reports/pilot-audit-internal.csv
 
+      - name: Inspect one unmatched and one ambiguous manifest asset
+        run: |
+          python scripts/hf_neuro_nwb_audit.py \
+            /tmp/hf-neuro-data/asset-3.nwb \
+            /tmp/hf-neuro-data/asset-4.nwb \
+            --dandiset-id 000636 \
+            --version 0.241120.0510 \
+            --version-doi https://doi.org/10.48324/dandi.000636/0.241120.0510 \
+            --license CC-BY-4.0 \
+            --access-information OpenAccess \
+            --asset-id a902d172-fce1-4cab-b67d-6b52bb22f4a1 \
+            --asset-id 300528d3-2062-46fc-9107-8a6a1456f2c7 \
+            --scan-signal-data \
+            --max-sample-points 10000 \
+            --output reports/edge-case-audit-internal.json \
+            --csv-output reports/edge-case-audit-internal.csv
+
       - name: Build full DANDI asset-to-cell/donor cohort crosswalk
         run: |
           python scripts/hf_neuro_dandi_crosswalk.py \
@@ -132,6 +149,60 @@ jobs:
             --archive-reported-cells 616 \
             --archive-reported-subjects 109 \
             --output-dir reports/cohort-crosswalk
+
+      - name: Create de-identified edge-case inspection summary
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import re
+          from pathlib import Path
+
+          audit = json.loads(Path("reports/edge-case-audit-internal.json").read_text())
+          assets = json.loads(Path("/tmp/hf-neuro-data/dandi-assets.json").read_text())
+          metadata = list(csv.DictReader(Path("/tmp/hf-neuro-data/allen_metadata.csv").open(newline="", encoding="utf-8-sig")))
+          asset_paths = {item.get("asset_id"): item.get("path", "") for item in assets}
+          by_nwb_id = {}
+          for row in metadata:
+              key = str(row.get("nwb_id") or "").strip()
+              if key:
+                  by_nwb_id.setdefault(key, []).append(row)
+
+          records = []
+          for record in audit["records"]:
+              asset_id = record["source_file"]["dandi_asset_id"]
+              path = asset_paths.get(asset_id, "")
+              path_match = re.search(r"(?:^|[_/])ses-([A-Za-z0-9.-]+)", path)
+              path_session = path_match.group(1) if path_match else ""
+              nwb_session = str(record.get("nwb", {}).get("session_id") or "").strip()
+              rows = by_nwb_id.get(nwb_session, []) if nwb_session else []
+              records.append({
+                  "asset_id": asset_id,
+                  "nwb_version": record["nwb"].get("version"),
+                  "path_session_token_present": bool(path_session),
+                  "path_token_equals_nwb_session_id": bool(path_session and path_session == nwb_session),
+                  "allen_nwb_id_match_count": len(rows),
+                  "allen_match_status": "no_match" if not rows else ("unique" if len(rows) == 1 else "ambiguous"),
+                  "matched_specimen_count": len({str(row.get("specimen_id_x") or "").strip() for row in rows if str(row.get("specimen_id_x") or "").strip()}),
+                  "matched_donor_count": len({str(row.get("Donor") or "").strip() for row in rows if str(row.get("Donor") or "").strip()}),
+                  "matched_rows_has_ephys_true": sum(str(row.get("Has_ephys") or "").strip().lower() == "true" for row in rows),
+                  "series_count": len(record["series"]),
+                  "sweep_group_count": record.get("icephys_tables", {}).get("sweep_table", {}).get("unique_sweep_count"),
+                  "electrode_cell_id_count": sum(bool(item.get("electrode", {}).get("cell_id")) for item in record["series"]),
+                  "qc_status": record["qc"]["status"],
+                  "qc_flags": record["qc"]["flags"]
+              })
+          safe = {
+              "schema_version": "hf_neuro_edge_case_audit_0.1",
+              "dandiset_id": "000636",
+              "version": "0.241120.0510",
+              "records": records,
+              "raw_data_in_artifact": False,
+              "subject_identifiers_in_artifact": False,
+              "interpretation_limit": "Two additional NWB files selected from the full manifest because the path-based crosswalk marked one unmatched and one ambiguous. This is a targeted edge-case check, not a representative cohort sample."
+          }
+          Path("reports/edge-case-pilot-public.json").write_text(json.dumps(safe, indent=2, sort_keys=True) + "\n")
+          PY
 
       - name: Create de-identified multi-asset cohort pilot summary
         run: |
@@ -356,7 +427,7 @@ jobs:
               json.dumps(safe, indent=2, sort_keys=True) + "\n"
           )
           PY
-          rm -f reports/pilot-audit-internal.json reports/pilot-audit-internal.csv
+          rm -f reports/pilot-audit-internal.json reports/pilot-audit-internal.csv reports/edge-case-audit-internal.json reports/edge-case-audit-internal.csv
           rm -rf /tmp/hf-neuro-data
 
       - name: Upload de-identified multi-asset pilot summary
@@ -365,6 +436,7 @@ jobs:
           name: hf-neuro-dandi-000636-multi-asset-pilot
           path: |
             reports/pilot-audit-public.json
+            reports/edge-case-pilot-public.json
             reports/cohort-crosswalk/*
           if-no-files-found: error
           retention-days: 14
