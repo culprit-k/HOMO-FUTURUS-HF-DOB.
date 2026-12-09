@@ -93,6 +93,12 @@ The unit and conservation tools are foundational utilities, not universal physic
 - Extended the common organism state schema with eight respiratory/gas-exchange variables.
 - This is an analytic reference component, not a dynamic lung model or clinical tool.
 
+### HF-ORGANISM N5.3 — dynamic cardiovascular reference
+- Added an analytically solved two-element Windkessel arterial compartment with prescribed rectangular systolic inflow.
+- Added periodic steady-state pressure waveform, systolic/diastolic/pulse pressure and mean-flow consistency.
+- Added API `POST /api/cardiovascular/windkessel` and analytic tests.
+- This is a reduced-order arterial model, not a complete circulation or clinically validated cardiovascular twin.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
@@ -113,6 +119,7 @@ The unit and conservation tools are foundational utilities, not universal physic
 - [Multi-rate scheduler](docs/HF_ORGANISM_N4_MULTIRATE_SCHEDULER.md)
 - [N5 cardiorespiratory and cardiorenal evidence audit](docs/HF_ORGANISM_N5_EVIDENCE_AUDIT.md)
 - [N5.2 respiratory gas-exchange reference](docs/HF_ORGANISM_N5_2_RESPIRATORY_REFERENCE.md)
+- [N5.3 Windkessel cardiovascular reference](docs/HF_ORGANISM_N5_3_WINDKESSEL_REFERENCE.md)
 - [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application
