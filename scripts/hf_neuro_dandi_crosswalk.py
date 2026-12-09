@@ -177,7 +177,10 @@ def build_crosswalk(
         })
 
     nwb_rows = [row for row in provisional if row["is_nwb"]]
-    matched_nwb_rows = [row for row in nwb_rows if row["match_status"] == "matched"]
+    matched_nwb_rows = [
+        row for row in nwb_rows
+        if row["match_status"] in ("matched", "matched_duplicate_metadata_rows_collapsed")
+    ]
     status_counts: dict[str, int] = defaultdict(int)
     for row in nwb_rows:
         status_counts[row["match_status"]] += 1
