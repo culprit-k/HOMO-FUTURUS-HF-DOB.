@@ -104,6 +104,10 @@ def build_crosswalk(
         })
 
     subject_values = sorted({row["subject_token"] for row in provisional if row["subject_token"]})
+    matched_subject_values = sorted({
+        row["subject_token"] for row in provisional
+        if row["match_status"] == "matched" and row["subject_token"]
+    })
     cell_values = sorted({row["specimen_id"] for row in provisional if row["specimen_id"]})
     donor_values = sorted({row["donor_id"] for row in provisional if row["donor_id"]})
     subject_labels = {value: f"participant_{index + 1:04d}" for index, value in enumerate(subject_values)}
@@ -194,7 +198,8 @@ def build_crosswalk(
         ),
         "nwb_assets_ambiguous": status_counts.get("ambiguous_nwb_id_match", 0),
         "nwb_assets_with_incomplete_metadata": status_counts.get("matched_incomplete_metadata", 0),
-        "unique_subject_folders_matched": len(subject_values),
+        "unique_subject_folders_observed": len(subject_values),
+        "unique_subject_folders_matched": len(matched_subject_values),
         "unique_cell_specimens_matched": len(cell_values),
         "unique_donors_matched": len(donor_values),
         "matched_cells_with_ephys_feature_row": sum(bool(row["ephys_feature_row_match"]) for row in cell_records),
@@ -202,7 +207,9 @@ def build_crosswalk(
         "metadata_unique_specimens": len(metadata_specimens),
         "metadata_unique_donors": len(metadata_donors),
         "metadata_unique_nwb_ids": len(metadata_nwb_ids),
+        "metadata_rows_with_has_ephys_true": len(metadata_has_ephys_rows),
         "ephys_feature_table_rows": len(ephys_rows),
+        "ephys_feature_unique_specimens": len(ephys_feature_specimens),
         "ephys_feature_columns": feature_columns,
         "raw_identifiers_exported": False,
         "source_license_note": "Allen Institute Software License with non-commercial restriction; original metadata is not redistributed.",
@@ -244,6 +251,9 @@ def main() -> int:
     parser.add_argument("--allen-ephys", required=True)
     parser.add_argument("--dandiset-id", default="000636")
     parser.add_argument("--version", required=True)
+    parser.add_argument("--archive-reported-assets", type=int, default=None)
+    parser.add_argument("--archive-reported-cells", type=int, default=None)
+    parser.add_argument("--archive-reported-subjects", type=int, default=None)
     parser.add_argument("--output-dir", default="reports/dandi-crosswalk")
     args = parser.parse_args()
 
@@ -257,6 +267,23 @@ def main() -> int:
         dandiset_id=args.dandiset_id,
         version=args.version,
     )
+    result["summary"]["archive_reported_counts"] = {
+        "assets": args.archive_reported_assets,
+        "cells": args.archive_reported_cells,
+        "subjects": args.archive_reported_subjects,
+    }
+    if args.archive_reported_assets is not None:
+        result["summary"]["asset_count_difference_vs_archive"] = (
+            result["summary"]["asset_count_total"] - args.archive_reported_assets
+        )
+    if args.archive_reported_cells is not None:
+        result["summary"]["cell_count_difference_vs_archive"] = (
+            result["summary"]["unique_cell_specimens_matched"] - args.archive_reported_cells
+        )
+    if args.archive_reported_subjects is not None:
+        result["summary"]["subject_count_difference_vs_archive"] = (
+            result["summary"]["unique_subject_folders_matched"] - args.archive_reported_subjects
+        )
     write_outputs(result, args.output_dir)
     print(json.dumps(result["summary"], indent=2, sort_keys=True))
     return 0
