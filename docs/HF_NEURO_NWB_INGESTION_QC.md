@@ -1,6 +1,6 @@
 # HF-NEURO N2 — NWB ingestion and quality-control workflow
 
-**Implementation status:** first provenance-first NWB inventory/QC tool implemented and tested on synthetic fixtures. No empirical DANDI NWB asset has yet been downloaded or processed.
+**Implementation status:** provenance-first NWB inventory/QC tool implemented, synthetic-tested and run against one real DANDI:000636 asset. The real asset is a technical parsing pilot only; no cohort-level QC or model fitting has been performed.
 
 ## What the tool does
 
@@ -14,45 +14,46 @@ The main application does not require PyNWB. Install the optional dependency onl
 
     pip install -r requirements-neurodata.txt
 
-## Download one candidate asset
+## Download the inspected pilot asset
 
-Use the DANDI Archive's official version-specific download mechanism. The archive page for DANDI:000228 currently marks version 0.260829.2040 as DRAFT, so check the current status, licence, data-use information and exact version before downloading.
+The first inspected candidate is DANDI:000636, version `0.241120.0510` (DRAFT in the archive metadata). Asset details:
 
-The public versioned asset manifest lists this first candidate:
+- Asset UUID: `b295a1cf-4148-417b-a8cf-76c09750d0d5`
+- Path: `sub-1000181910/sub-1000181910_ses-1000781418_icephys.nwb`
+- Size: 32,647,457 bytes
+- SHA-256: `a817612a35b0809a31dace85829b8337a688f2f8e9898c952a164647c672bb6d`
+- Version DOI: https://doi.org/10.48324/dandi.000636/0.241120.0510
 
-- Asset UUID: 3b989677-8749-4aaa-b32a-f6006b12a697
-- Path: sub-H20-28-044/sub-H20-28-044_icephys.nwb
-- Manifest size: 50,043,623 bytes (not independently checked against a downloaded file)
+The DANDI API download redirect returned HTTP 403 in the automated runner. The successful pilot therefore used the public S3 blob URL resolved from the versioned DANDI asset metadata. DANDI documents anonymous HTTPS access to public, non-embargoed blob objects: https://docs.dandiarchive.org/user-guide-using/accessing-data/downloading/ .
 
-After installing the DANDI CLI (pip install dandi), use its documented single-asset download form:
+For a repeat download, use:
 
-    dandi download https://api.dandiarchive.org/api/dandisets/000228/versions/0.260829.2040/assets/3b989677-8749-4aaa-b32a-f6006b12a697/download/
+    curl --fail --location https://dandiarchive.s3.amazonaws.com/blobs/720/14c/72014cd8-8f33-4a02-9004-68d9a882765c --output pilot.nwb
 
-Official download guidance: https://docs.dandiarchive.org/user-guide-using/accessing-data/downloading/ . Do not use draft or latest in a final research record; preserve the exact version URL and DOI.
+Then run:
+
+    python scripts/hf_neuro_nwb_audit.py pilot.nwb
+      --dandiset-id 000636
+      --version 0.241120.0510
+      --version-doi https://doi.org/10.48324/dandi.000636/0.241120.0510
+      --license CC-BY-4.0
+      --access-information OpenAccess
+      --asset-id b295a1cf-4148-417b-a8cf-76c09750d0d5
+      --scan-signal-data
+      --output reports/dandi-000636-pilot.json
+      --csv-output reports/dandi-000636-pilot.csv
+
+The archive version is DRAFT. Re-check release status, version DOI, licence and permitted reuse before any wider analysis. This pilot is not a substitute for the official DANDI download guidance or institutional review.
 
 ## Run the audit
 
-Pass the local file path, exact Dandiset version and DANDI asset UUID:
-
-    python scripts/hf_neuro_nwb_audit.py path/to/sub-H20-28-044_icephys.nwb
-      --dandiset-id 000228
-      --version 0.260829.2040
-      --version-doi https://doi.org/10.48324/dandi.000228/0.260829.2040
-      --license CC-BY-4.0
-      --access-information OpenAccess
-      --asset-id 3b989677-8749-4aaa-b32a-f6006b12a697
-      --output reports/dandi-000228-audit.json
-      --csv-output reports/dandi-000228-audit.csv
-
-To add bounded descriptive signal QC, append --scan-signal-data. The default is metadata-only. --max-sample-points bounds the number of sampled values per series; it does not control raw file size or guarantee that opening a large NWB file is lightweight.
-
-For multiple files, pass one --asset-id per input path in the same order. The tool validates the count so a UUID cannot silently be assigned to the wrong file.
+For other files, pass the local path, exact Dandiset version and asset UUID. For multiple files, pass one `--asset-id` per input path in the same order. The tool validates the count so an asset UUID cannot silently be assigned to the wrong path.
 
 ## Interpretation and limitations
 
 - subject_id is copied from NWB metadata. The tool does not de-identify or re-identify donors.
 - Missing subject identifier, species, unit, sweep number or timebase information is flagged; it is not imputed.
-- Current-clamp responses and stimuli are paired by equal sweep_number where available. This is a first-pass association; complex NWB intracellular-recording tables may encode richer relationships and require a later adapter.
+- If the modern NWB ICEphys tables are present, their structure is inventoried without exporting row values. For legacy files, the parser inspects SweepTable series references using PyNWB `get_series(sweep_number)` and cross-checks its response/stimulus groups against the series sweep numbers. The inspected NWB 2.3.0 pilot uses this deprecated SweepTable, not the modern IntracellularRecordingsTable.
 - Electrode fields are included when present, but access-resistance/QC thresholds are not imposed without dataset-specific protocol evidence.
 - Optional signal statistics are bounded, strided and descriptive. There is no automatic artefact rejection, filtering, spike detection or electrophysiological feature extraction in this release.
 - The unique subject count is the count of identifiers observed in supplied files, not proof that the assets cover the complete Dandiset or that different Dandisets contain independent subjects.
@@ -81,4 +82,4 @@ A GitHub Actions workflow, `.github/workflows/hf-neuro-pilot.yml`, performs a on
 
 The pilot workflow uses the version-manifest-resolved public S3 blob URL because the DANDI API download redirect returned HTTP 403 to the automated runner during the first attempt. DANDI documents anonymous HTTPS access to non-embargoed public blobs; the workflow records the DANDI asset UUID and computes the downloaded file checksum so the bytes remain traceable to the manifest. This transport workaround does not change the licence or DRAFT-status caveat.
 
-The audit now also inventories the NWB intracellular-recordings hierarchy (`intracellular_recordings`, simultaneous recordings, sequential recordings, repetitions and experimental conditions) without exporting table row values. For the intracellular-recordings table it records row count, column labels, subtable counts and a DataFrame shape/column summary. Signal QC applies the NWB TimeSeries physical-value transform `data × conversion + offset` before calculating descriptive summaries; the applied factors are retained in the report. This is required because raw stored values can be scaled relative to the declared SI unit.
+The audit inventories modern NWB ICEphys tables when present and also supports the deprecated SweepTable. For the inspected pilot, the modern tables were absent; the legacy SweepTable had 122 rows and 61 unique sweep groups. PyNWB reference traversal confirmed 51 current-clamp and 10 voltage-clamp stimulus/response pairs. Signal QC applies the NWB TimeSeries physical-value transform `data × conversion + offset` before calculating descriptive summaries; the applied factors are retained in the report.
