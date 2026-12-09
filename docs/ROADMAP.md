@@ -30,10 +30,11 @@
 - Status: software implemented, synthetic-tested and run against one real DANDI:000636 asset; supports legacy SweepTable and modern ICEphys table inventory.
 
 ### 0.4c — Empirical asset inspection (pilot completed; cohort audit next)
-- Completed: downloaded and parsed one DANDI:000636 NWB 2.3.0 asset; recorded checksum and version provenance.
-- Completed: verified legacy SweepTable series references for 61 sweep groups (51 current-clamp and 10 voltage-clamp pairs); confirmed modern ICEphys tables are absent in this file.
-- Completed: applied NWB conversion/offset before bounded descriptive signal QC; raw asset was removed from the ephemeral runner and only a de-identified aggregate report retained.
-- Next: verify a stable DANDI release, inspect protocol/electrode metadata and donor/cell grouping across a representative multi-asset sample, and build a cohort-level QC manifest.
+- Completed: downloaded and parsed two DANDI:000636 NWB 2.3.0 assets; recorded checksums and exact version provenance.
+- Completed: verified legacy SweepTable references for 113 sweep groups (96 current-clamp and 17 voltage-clamp pairs); modern ICEphys tables were absent in both files.
+- Completed: observed two distinct archive subject IDs, but no populated electrode.cell_id values; do not infer cell counts from sweeps.
+- Completed: applied NWB conversion/offset before bounded descriptive signal QC; 2,092,850 strided samples were finite. Raw assets were removed from the ephemeral runner; only a de-identified aggregate report was retained.
+- Next: verify a stable DANDI release, inspect source protocol/electrode and Patch-seq processing metadata for cell identifiers, and expand to a representative multi-asset cohort QC manifest.
 - Set protocol-specific QC thresholds before feature extraction.
 
 ### 0.4d — Human neuronal benchmark (blocked until cohort-level 0.4c gates pass)
