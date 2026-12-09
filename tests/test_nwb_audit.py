@@ -199,3 +199,41 @@ def test_audit_cli_help_runs_as_documented():
     )
     assert result.returncode == 0
     assert "--dandiset-id" in result.stdout
+
+
+def test_nwb_signal_qc_applies_conversion_and_offset(tmp_path):
+    asset = tmp_path / "sample.nwb"
+    asset.write_bytes(b"fixture")
+
+    class ConvertedCurrentClampSeries:
+        name = "converted_response"
+        neurodata_type = "CurrentClampSeries"
+        unit = "volts"
+        rate = 1000.0
+        starting_time = 0.0
+        sweep_number = 7
+        conversion = 0.001
+        offset = 0.002
+        data = np.asarray([-65.0, -50.0, -40.0], dtype=float)
+
+    class ConvertedNWB:
+        subject = Subject()
+        acquisition = {"response": ConvertedCurrentClampSeries()}
+        stimulus = {}
+
+    @contextmanager
+    def converted_opener(_path):
+        yield ConvertedNWB()
+
+    result = inspect_nwb_file(
+        asset,
+        provenance(),
+        config=NWBAuditConfig(scan_signal_data=True, max_sample_points=100),
+        opener=converted_opener,
+    )
+    response = result["series"][0]
+    assert response["sample_qc"]["minimum"] == pytest.approx(-0.063)
+    assert response["sample_qc"]["maximum"] == pytest.approx(-0.038)
+    assert response["sample_qc"]["values_are_nwb_converted"] is True
+    assert response["sample_qc"]["applied_conversion"] == pytest.approx(0.001)
+    assert response["sample_qc"]["applied_offset"] == pytest.approx(0.002)
