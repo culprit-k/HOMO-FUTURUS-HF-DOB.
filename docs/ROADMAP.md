@@ -52,6 +52,14 @@
 - Added explicit coverage map for mathematics, physics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, ecology, Earth science, astronomy/cosmology and AI.
 - Remaining: affine unit conversions, richer typed relation semantics beyond the starter parent field, equation/solver registry, domain-specific balance laws and automated flux extraction, and cross-scale coupling scheduler.
 
+
+### 0.4f — Unit-aware mathematical integration engine
+- Added SI-normalised state variables and derivative dimension contracts.
+- Added fixed-step classical RK4 integration with explicit time-grid and finite-value validation.
+- Added analytic exponential-decay benchmark and step-halving convergence test.
+- Added solver documentation and limitations.
+- Remaining: adaptive error control, stiffness-aware methods, equation registry, boundary-condition metadata and solver selection.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Respiratory, renal, endocrine, immune, digestive and metabolic subsystems.
 - Neural-autonomic, neuroendocrine and brain–body couplings.

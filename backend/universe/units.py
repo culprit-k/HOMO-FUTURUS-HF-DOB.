@@ -70,6 +70,12 @@ class UnitRegistry:
             UnitDefinition("Pa", PRESSURE, 1.0),
             UnitDefinition("kPa", PRESSURE, 1e3),
             UnitDefinition("C", CHARGE, 1.0),
+            UnitDefinition("kg/s", MASS / TIME, 1.0),
+            UnitDefinition("mol/s", AMOUNT / TIME, 1.0),
+            UnitDefinition("K/s", TEMPERATURE / TIME, 1.0),
+            UnitDefinition("A/s", CURRENT / TIME, 1.0),
+            UnitDefinition("cd/s", Dimension((0, 0, 0, 0, 0, 0, 1)) / TIME, 1.0),
+            UnitDefinition("J/s", POWER, 1.0),
         )
 
     def register(self, definition: UnitDefinition) -> None:
