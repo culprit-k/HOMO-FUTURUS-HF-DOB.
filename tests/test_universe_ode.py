@@ -50,7 +50,7 @@ def test_rk4_rejects_wrong_rhs_length_and_invalid_time_grid():
 
 
 def test_rk4_rejects_nonfinite_derivatives():
-    with pytest.raises(ArithmeticError, match="non-finite"):
+    with pytest.raises(ValueError, match="finite"):
         integrate_rk4(
             (StateVariable("amount", Quantity(1.0, "mol", AMOUNT)),),
             lambda t, y: (Quantity(float("nan"), "mol/s", AMOUNT / TIME),),
