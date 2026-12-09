@@ -233,3 +233,31 @@ def test_cardiovascular_windkessel_api_rejects_invalid_ejection_fraction():
         "systolic_ejection_fraction": 0.8
     })
     assert response.status_code == 422
+
+
+def test_renal_solute_balance_api_returns_filtered_and_excreted_loads():
+    response = client.post("/api/renal/solute-balance", json={
+        "gfr_ml_min": 120,
+        "plasma_solute_concentration_mmol_l": 140,
+        "urine_flow_ml_min": 1,
+        "urine_solute_concentration_mmol_l": 100,
+        "solute_name": "sodium"
+    })
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["outputs"]["filtered_load_mmol_min"] == 16.8
+    assert payload["outputs"]["urinary_excretion_mmol_min"] == 0.1
+    assert payload["inputs"]["solute_name"] == "sodium"
+
+
+def test_renal_solute_balance_api_rejects_negative_gfr():
+    response = client.post("/api/renal/solute-balance", json={"gfr_ml_min": -1})
+    assert response.status_code == 422
+
+
+def test_organism_state_schema_includes_renal_perfusion_and_solute_variables():
+    response = client.get("/api/organism/state-schema")
+    assert response.status_code == 200
+    ids = {item["variable_id"] for item in response.json()["variables"]}
+    assert {"glomerular_filtration_rate", "renal_plasma_flow",
+            "filtration_fraction", "urine_sodium_concentration"} <= ids
