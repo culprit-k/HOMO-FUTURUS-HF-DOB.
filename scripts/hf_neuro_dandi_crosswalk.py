@@ -184,6 +184,15 @@ def build_crosswalk(
         if (row.get("nwb_id") or "").strip()
     }
     feature_columns = max((len(row) for row in ephys_rows), default=0) - 1
+    ephys_feature_specimens = {
+        (row.get("specimen_id") or "").strip()
+        for row in ephys_rows
+        if (row.get("specimen_id") or "").strip()
+    }
+    metadata_has_ephys_rows = [
+        row for row in metadata_rows
+        if (row.get("Has_ephys") or "").strip().lower() == "true"
+    ]
     summary = {
         "schema_version": "hf_neuro_dandi_crosswalk_0.1",
         "dandiset_id": dandiset_id,
