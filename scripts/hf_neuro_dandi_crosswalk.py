@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build a pseudonymised DANDI-to-Allen Patch-seq asset/cell/donor crosswalk."""
+"""Build a pseudonymised DANDI-to-Allen Patch-seq asset/cell/donor crosswalk.
+
+The result is a provisional archive-manifest join; validate additional raw NWB
+assets before promoting the cohort mapping to a benchmark dataset manifest.
+"""
 from __future__ import annotations
 
 import argparse
