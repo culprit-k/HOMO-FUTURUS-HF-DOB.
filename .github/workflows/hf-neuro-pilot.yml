@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/hf-neuro-pilot.yml"
       - "docs/HF_NEURO_NWB_INGESTION_QC.md"
+      - "backend/neuroscience/nwb_audit.py"
+      - "tests/test_nwb_audit.py"
 
 permissions:
   contents: read
@@ -92,6 +94,8 @@ jobs:
                       "unit": item.get("unit"),
                       "sample_count": item.get("sample_count"),
                       "timebase": item.get("timebase"),
+                      "conversion": item.get("conversion"),
+                      "offset": item.get("offset"),
                       "sample_qc": item.get("sample_qc")
                   }
                   for item in record["series"] if "sample_qc" in item
