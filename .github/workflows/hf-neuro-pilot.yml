@@ -85,6 +85,8 @@ jobs:
           from pathlib import Path
 
           source = json.loads(Path("reports/pilot-audit-internal.json").read_text())
+          if source["file_count_failed"] != 0 or source["file_count_inspected"] != 2:
+              raise SystemExit("Expected exactly two successfully inspected NWB assets")
           ids = sorted({
               record.get("subject", {}).get("subject_id")
               for record in source["records"]
@@ -118,12 +120,14 @@ jobs:
                       * item["sample_qc"]["sampled_points"]
                       for item in items
                   )
+                  minima = [item["sample_qc"]["minimum"] for item in items if item["sample_qc"]["minimum"] is not None]
+                  maxima = [item["sample_qc"]["maximum"] for item in items if item["sample_qc"]["maximum"] is not None]
                   signal_summary[category] = {
                       "series_count": len(items),
                       "sampled_points": points,
                       "weighted_finite_fraction": finite_points / points if points else None,
-                      "sampled_minimum": min(item["sample_qc"]["minimum"] for item in items if item["sample_qc"]["minimum"] is not None),
-                      "sampled_maximum": max(item["sample_qc"]["maximum"] for item in items if item["sample_qc"]["maximum"] is not None),
+                      "sampled_minimum": min(minima) if minima else None,
+                      "sampled_maximum": max(maxima) if maxima else None,
                       "declared_units": sorted({item.get("unit") for item in items if item.get("unit")}),
                       "conversion_factors": sorted({item.get("conversion", 1.0) for item in items})
                   }
