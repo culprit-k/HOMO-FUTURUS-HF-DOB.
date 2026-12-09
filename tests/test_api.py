@@ -5,10 +5,10 @@ from backend.main import app
 client = TestClient(app)
 
 
-def test_health_reports_hf_dob_03():
+def test_health_reports_hf_dob_04():
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json()["version"] == "0.3.0"
+    assert response.json()["version"] == "0.4.0"
 
 
 def test_laboratory_route_serves_dashboard():
@@ -70,3 +70,40 @@ def test_chemistry_api_rejects_incompatible_matrix_dimensions():
     }
     response = client.post("/api/chemistry/mass-action", json=payload)
     assert response.status_code == 422
+
+
+def test_physics_unit_conversion_endpoint_converts_units_and_uncertainty():
+    response = client.post("/api/physics/convert", json={
+        "value": 125, "source_unit": "cm", "target_unit": "m", "uncertainty": 2
+    })
+    assert response.status_code == 200
+    assert response.json()["value"] == 1.25
+    assert response.json()["uncertainty"] == 0.02
+
+
+def test_physics_unit_conversion_rejects_incompatible_dimensions():
+    response = client.post("/api/physics/convert", json={
+        "value": 1, "source_unit": "kg", "target_unit": "m"
+    })
+    assert response.status_code == 422
+
+
+def test_physics_conservation_balance_endpoint_checks_open_system_accounting():
+    response = client.post("/api/physics/conservation-balance", json={
+        "initial_value": 1, "initial_unit": "kg",
+        "final_value": 1200, "final_unit": "g",
+        "net_external_change": 0.2, "external_unit": "kg"
+    })
+    assert response.status_code == 200
+    assert response.json()["passed"] is True
+    assert abs(response.json()["residual_si"]) < 1e-12
+
+
+def test_physics_conservation_balance_endpoint_reports_failed_balance():
+    response = client.post("/api/physics/conservation-balance", json={
+        "initial_value": 1, "initial_unit": "kg",
+        "final_value": 1.5, "final_unit": "kg",
+        "net_external_change": 0.2, "external_unit": "kg"
+    })
+    assert response.status_code == 200
+    assert response.json()["passed"] is False

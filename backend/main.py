@@ -1,24 +1,69 @@
 from pathlib import Path
+from dataclasses import asdict
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import (CardiovascularRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, SimulationRequest)
+from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, SimulationRequest, UnitConversionRequest)
 from .simulation import run_wright_fisher_demo
 from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
 from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_huxley
 from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_balance
 from .chemistry.mass_action import ReactionNetwork, simulate_mass_action
+from .universe.ontology import Quantity, build_reference_registry
+from .universe.units import DEFAULT_UNITS
+from .universe.conservation import evaluate_conservation_balance
 
 STATIC = Path(__file__).resolve().parent / "static"
-app = FastAPI(title="HOMO FUTURUS HF-DOB", version="0.3.0", description="Multiscale computational research prototype; not a validated human digital twin.")
+app = FastAPI(title="HOMO FUTURUS HF-DOB", version="0.4.0", description="Evidence-aware multiscale computational research prototype; not a validated human digital twin or complete model of the universe.")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "project": "HOMO FUTURUS", "module": "HF-DOB", "version": "0.3.0"}
+    return {"status": "ok", "project": "HOMO FUTURUS", "module": "HF-DOB", "version": "0.4.0"}
+
+
+@app.get("/api/universe/ontology")
+def universe_ontology():
+    """Return the extensible cross-scale ontology seed and its coverage audit."""
+    return build_reference_registry().to_dict()
+
+
+
+@app.post("/api/physics/convert")
+def physics_unit_conversion(request: UnitConversionRequest):
+    try:
+        source = DEFAULT_UNITS.definition(request.source_unit)
+        quantity = Quantity(request.value, request.source_unit, source.dimension, request.uncertainty)
+        converted = DEFAULT_UNITS.convert(quantity, request.target_unit)
+        return {
+            "value": converted.value,
+            "unit": converted.unit,
+            "uncertainty": converted.uncertainty,
+            "si_base_exponents": list(converted.dimension.exponents),
+        }
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/physics/conservation-balance")
+def physics_conservation_balance(request: ConservationBalanceRequest):
+    try:
+        initial_unit = DEFAULT_UNITS.definition(request.initial_unit)
+        final_unit = DEFAULT_UNITS.definition(request.final_unit)
+        external_unit = DEFAULT_UNITS.definition(request.external_unit)
+        result = evaluate_conservation_balance(
+            Quantity(request.initial_value, request.initial_unit, initial_unit.dimension),
+            Quantity(request.final_value, request.final_unit, final_unit.dimension),
+            Quantity(request.net_external_change, request.external_unit, external_unit.dimension),
+            absolute_tolerance_si=request.absolute_tolerance_si,
+            relative_tolerance=request.relative_tolerance,
+        )
+        return asdict(result)
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/api/reference-organism")

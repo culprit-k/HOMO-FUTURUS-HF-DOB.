@@ -1,10 +1,14 @@
 # HOMO FUTURUS — HF-DOB 0.4 research milestone
 
-**Digital Organism Builder:** an evidence-aware multiscale computational research platform for studying human biology, brain function, whole-organism integration and conditional human-descended evolutionary scenarios.
+**Digital Organism Builder:** an open-world, evidence-aware multiscale computational research platform spanning physical reality, chemistry, thermodynamics, biology, genetics, brain function, whole-organism integration, environmental systems and conditional evolutionary scenarios. The ontology is extensible; it is not an exhaustive catalogue or complete simulation of the universe.
 
 ## Scientific priority
 
 The programme spans physics, mathematics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, evolution and AI. **HF-NEURO (brain and cognitive systems) is the highest-priority scientific workstream**, while the whole organism remains the modelling context.
+
+## Scientific scope and universe ontology
+
+The programme explicitly spans mathematics, classical and quantum physics, chemistry, thermodynamics, molecular/cellular/evolutionary biology, genetics, neuroscience, physiology, ecology, Earth science, astronomy/cosmology, computational science and AI. A typed open-world entity/interaction registry now covers representative scales from subatomic to cosmic, with SI dimensional algebra, provenance and validation contracts. See [Universe ontology and multiphysics contract](docs/UNIVERSE_ONTOLOGY_AND_MULTIPHYSICS.md). The starter ontology is available through `GET /api/universe/ontology`; it is a framework for extension, not a complete model of all entities in the universe.
 
 ## Current capabilities
 
@@ -37,6 +41,17 @@ The programme spans physics, mathematics, chemistry, thermodynamics, biology, ge
 - Synthetic tests cover provenance, unit conversion, table mapping, metadata field inventory and CLI behaviour.
 
 **Scientific boundary:** DANDI:000636 version `0.241120.0510` is marked DRAFT. A 706-asset manifest crosswalk is available, but 16 assets remain unmatched and counts do not reconcile (690 mapped specimen IDs vs 616 archive-reported cells; 102 mapped donors vs 109 archive-reported subjects). This is not a validated cohort, feature-extraction benchmark, human-neuron model fit or biological validation. The Allen companion metadata repository has a separate non-commercial licence. No cognitive or consciousness claims are made.
+
+
+### HF-DOB 0.4e — universal ontology and physics utilities
+
+- Open-world registry for representative entities and interactions from subatomic/field scales through organisms, ecosystems, planets, stars, galaxies and cosmological domains.
+- SI dimensional algebra, explicit unit conversion and uncertainty propagation; unknown and incompatible units are rejected.
+- Generic conservation residual evaluator for declared system boundaries and signed external exchange.
+- API endpoints: `GET /api/universe/ontology`, `POST /api/physics/convert`, and `POST /api/physics/conservation-balance`.
+- Scope includes mathematics, physics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, ecology, Earth science, astronomy/cosmology, computational science and AI.
+
+The unit and conservation tools are foundational utilities, not universal physics solvers. Affine units, domain-specific balance laws, automatic flux extraction, a general equation/solver registry and cross-scale coupling remain future work.
 
 ## Research documentation
 
