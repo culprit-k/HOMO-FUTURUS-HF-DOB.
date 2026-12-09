@@ -140,6 +140,13 @@ jobs:
                   "subject_group": participant_groups.get(subject_id),
                   "species": record.get("subject", {}).get("species"),
                   "observed_electrode_cell_id_count": len(cell_ids),
+                  "metadata_field_inventory": {
+                      "processing_modules": record.get("metadata_inventory", {}).get("processing_modules", []),
+                      "lab_meta_data": record.get("metadata_inventory", {}).get("lab_meta_data", []),
+                      "scratch_names": record.get("metadata_inventory", {}).get("scratch_names", []),
+                      "candidate_identifier_field_names": record.get("metadata_inventory", {}).get("candidate_identifier_field_names", []),
+                      "field_values_exported": False
+                  },
                   "series_categories": dict(category_counts),
                   "sweep_table": {
                       "present": table.get("present", False),
