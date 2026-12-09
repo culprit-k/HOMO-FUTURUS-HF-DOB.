@@ -4,7 +4,7 @@
 
 ## Scientific priority
 
-The programme spans physics, mathematics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, evolution and AI. **HF-NEURO (brain and cognitive systems) is the highest-priority scientific workstream**, while the whole organism remains the modelling context.
+The programme spans physics, mathematics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, evolution and AI. **HF-NEURO (brain and cognitive systems) is the highest-priority scientific workstream**, while every peripheral, regulatory, reproductive, developmental and environmental system remains in scope for whole-organism and future-human research.
 
 ## Scientific scope and universe ontology
 
@@ -53,6 +53,13 @@ The programme explicitly spans mathematics, classical and quantum physics, chemi
 
 The unit and conservation tools are foundational utilities, not universal physics solvers. Affine units, domain-specific balance laws, automatic flux extraction, a general equation/solver registry and cross-scale coupling remain future work.
 
+### HF-ORGANISM N1 — whole-organism and future-human architecture
+
+- Added an extensible atlas of 21 system domains, including nervous/cognitive, sensory, endocrine, cardiovascular, respiratory, hematologic, immune/lymphatic, digestive, hepatobiliary, renal/urinary, reproductive, musculoskeletal, integumentary, metabolic, developmental, circadian, thermoregulatory, microbiome, genetic/epigenetic, cellular energetics and behavioural/social domains.
+- Added 16 explicit cross-system coupling interfaces and registry validation.
+- Added `GET /api/organism/systems` for the machine-readable atlas.
+- Future-human research axes are explicitly hypotheses, not evolutionary predictions. The atlas does not yet implement a validated whole-body simulator.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
@@ -67,6 +74,7 @@ The unit and conservation tools are foundational utilities, not universal physic
 - [Research charter](docs/RESEARCH_CHARTER.md)
 - [HF-NEURO research plan](docs/HF_NEURO_RESEARCH_PLAN.md)
 - [Systems architecture](docs/SYSTEMS_ARCHITECTURE.md)
+- [Whole-organism and future-human architecture](docs/HF_ORGANISM_N1_WHOLE_BODY_ARCHITECTURE.md)
 - [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application

@@ -68,10 +68,18 @@
 - Seeded only a first-order decay analytic benchmark; no empirical biological claim is implied.
 - Remaining: equation-to-implementation binding, broader curated equations, parameter provenance/calibration, boundary-condition contracts and independent model validation.
 
+### 0.4h — Whole-organism and future-human system atlas
+- Added a machine-readable atlas of 21 whole-organism system domains and 16 explicit coupling interfaces.
+- Added the `GET /api/organism/systems` endpoint and registry integrity tests.
+- Documented a whole-organism layered architecture and future-human trait evidence policy.
+- Explicitly separate reference human biology, comparative evidence, acclimatisation, development, medical intervention, engineering and speculative evolutionary scenarios.
+- Remaining: common state/interface contracts and independently validated subsystem models.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
-- Respiratory, renal, endocrine, immune, digestive and metabolic subsystems.
-- Neural-autonomic, neuroendocrine and brain–body couplings.
-- Explicit time-scale management and conservation checks.
+- Build respiratory, renal, endocrine, immune, digestive, metabolic, reproductive, musculoskeletal and other peripheral modules.
+- Integrate neural-autonomic, neuroendocrine, neuroimmune, sensory, gut-brain and brain–body couplings.
+- Establish shared physiological state, compartments, time scales, units, provenance and uncertainty contracts.
+- Validate subsystem models independently before coupled simulations; check stability, sensitivity and conservation where applicable.
 
 ## 0.6 — Molecular systems, genetics and AI
 - Curated molecular reaction and gene-regulatory models.

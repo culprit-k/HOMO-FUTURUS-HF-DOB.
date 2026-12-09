@@ -86,3 +86,16 @@ AI augments rather than replaces domain science. Every learned component must be
 ## Software boundaries
 
 Each subsystem owns its equations, data adapters and tests. The API orchestrates models; it is not the scientific model. Use domain formats such as SBML or CellML where appropriate, and preserve original standards for imaging, electrophysiology, genomics and clinical data. Use adapters rather than flattening incompatible modalities into one generic data type.
+
+
+## Whole-organism and future-human architecture
+
+The nervous system and cognition are the highest-priority biological workstream, but the target organism is the entire living system. The machine-readable catalogue in `backend/organism/systems.py` represents 21 domains and 16 explicit cross-system interfaces. It is exposed through `GET /api/organism/systems`.
+
+The atlas includes nervous/cognitive, sensory, endocrine, cardiovascular, respiratory, hematologic, immune/lymphatic, digestive, hepatobiliary, renal/urinary, reproductive, musculoskeletal, integumentary, metabolic/adipose, developmental/life-course, circadian/sleep, thermoregulatory, microbiome/symbiosis, genetic/epigenetic, cellular energetics and behavioural/social domains.
+
+A future-human profile must extend a defined reference organism through a conditional scenario, never silently replace reference biology. Every candidate trait must record its evidence class, measurable phenotype, mechanism, environmental assumptions, genetic/developmental basis where known, trade-offs across other systems, uncertainty, provenance and falsification criteria.
+
+Evolution across generations must be distinguished from development, acclimatisation, medical intervention, genetic engineering and external augmentation. The model must not treat speculative adaptations as inevitable or assume that a trait beneficial to one organ is beneficial to the whole organism.
+
+The next step is a common physiological state/interface contract, followed by independently benchmarked subsystem models and then carefully validated coupled models. The system atlas is an architectural map, not an implemented whole-body simulator.

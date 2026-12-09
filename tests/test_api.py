@@ -117,3 +117,15 @@ def test_universe_equations_endpoint_returns_curated_metadata():
     assert payload["equations"][0]["equation_id"] == "first_order_decay"
     assert "assumptions" in payload["equations"][0]
     assert "validity_domain" in payload["equations"][0]
+
+
+def test_whole_organism_systems_endpoint_includes_brain_and_peripheral_systems():
+    response = client.get("/api/organism/systems")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["audit"]["system_count"] >= 20
+    ids = {item["system_id"] for item in payload["systems"]}
+    assert {"nervous", "cardiovascular", "respiratory", "immune_lymphatic",
+            "digestive", "renal_urinary", "reproductive", "genetic_epigenetic"} <= ids
+    assert payload["species_context"]["reference"] == "Homo sapiens"
+    assert "not evolutionary predictions" in payload["species_context"]["warning"]
