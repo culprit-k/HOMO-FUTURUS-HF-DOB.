@@ -313,6 +313,97 @@ def _icephys_table_summary(nwbfile: Any) -> dict[str, Any]:
     return result
 
 
+
+def _field_names(obj: Any) -> list[str]:
+    fields = getattr(obj, "fields", {})
+    keys = getattr(fields, "keys", None)
+    if not callable(keys):
+        return []
+    try:
+        return sorted(str(key) for key in keys())
+    except (TypeError, ValueError):
+        return []
+
+
+def _metadata_inventory(nwbfile: Any) -> dict[str, Any]:
+    """Inventory metadata containers and candidate ID field names, never field values."""
+    processing_inventory = []
+    processing = getattr(nwbfile, "processing", None)
+    items = getattr(processing, "items", None)
+    if callable(items):
+        try:
+            for module_name, module in items():
+                interfaces = []
+                data_interfaces = getattr(module, "data_interfaces", None)
+                interface_items = getattr(data_interfaces, "items", None)
+                if callable(interface_items):
+                    for interface_name, interface in interface_items():
+                        interfaces.append({
+                            "name": str(interface_name),
+                            "type": type(interface).__name__,
+                            "neurodata_type": _text(getattr(interface, "neurodata_type", None)),
+                            "field_names": _field_names(interface),
+                            "column_names": [
+                                str(value) for value in getattr(interface, "colnames", ())
+                            ],
+                        })
+                processing_inventory.append({
+                    "name": str(module_name),
+                    "type": type(module).__name__,
+                    "field_names": _field_names(module),
+                    "interfaces": interfaces,
+                })
+        except (TypeError, ValueError):
+            pass
+
+    lab_metadata_inventory = []
+    lab_metadata = getattr(nwbfile, "lab_meta_data", None)
+    lab_items = getattr(lab_metadata, "items", None)
+    if callable(lab_items):
+        try:
+            for name, item in lab_items():
+                lab_metadata_inventory.append({
+                    "name": str(name),
+                    "type": type(item).__name__,
+                    "field_names": _field_names(item),
+                })
+        except (TypeError, ValueError):
+            pass
+
+    scratch_names = []
+    scratch = getattr(nwbfile, "scratch", None)
+    scratch_items = getattr(scratch, "items", None)
+    if callable(scratch_items):
+        try:
+            scratch_names = sorted(str(name) for name, _value in scratch_items())
+        except (TypeError, ValueError):
+            pass
+
+    top_fields = _field_names(nwbfile)
+    candidate_fields = set(top_fields)
+    for module in processing_inventory:
+        candidate_fields.update(module["field_names"])
+        for interface in module["interfaces"]:
+            candidate_fields.update(interface["field_names"])
+            candidate_fields.update(interface["column_names"])
+    for item in lab_metadata_inventory:
+        candidate_fields.update(item["field_names"])
+    candidate_fields.update(scratch_names)
+    identifier_terms = ("cell", "specimen", "donor", "subject", "sample", "patch", "transcript")
+    candidate_identifier_fields = sorted(
+        name for name in candidate_fields
+        if any(term in name.lower() for term in identifier_terms)
+    )
+    return {
+        "nwbfile_field_names": top_fields,
+        "processing_modules": processing_inventory,
+        "lab_meta_data": lab_metadata_inventory,
+        "scratch_names": scratch_names,
+        "candidate_identifier_field_names": candidate_identifier_fields,
+        "field_values_exported": False,
+    }
+
+
 def _subject(nwbfile: Any) -> dict[str, Any]:
     subject = getattr(nwbfile, "subject", None)
     if subject is None:
@@ -356,6 +447,7 @@ def inspect_nwb_file(
         identifier = _text(getattr(nwbfile, "identifier", None))
         session_id = _text(getattr(nwbfile, "session_id", None))
         icephys_tables = _icephys_table_summary(nwbfile)
+        metadata_inventory = _metadata_inventory(nwbfile)
 
     response_sweeps = {
         item["sweep_number"] for item in series
@@ -408,6 +500,7 @@ def inspect_nwb_file(
         "nwb": {"version": nwb_version, "identifier": identifier, "session_id": session_id},
         "subject": subject,
         "icephys_tables": icephys_tables,
+        "metadata_inventory": metadata_inventory,
         "series": series,
         "summary": {
             "intracellular_series_count": len(series),
