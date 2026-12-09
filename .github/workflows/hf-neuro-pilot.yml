@@ -36,6 +36,8 @@ jobs:
         env:
           ASSET_1: b295a1cf-4148-417b-a8cf-76c09750d0d5
           ASSET_2: 7ca4662e-7916-4445-9b8d-486c40ed8f6a
+          ASSET_3: a902d172-fce1-4cab-b67d-6b52bb22f4a1
+          ASSET_4: 300528d3-2062-46fc-9107-8a6a1456f2c7
           ALLEN_METADATA_URL: https://raw.githubusercontent.com/AllenInstitute/human_patchseq_gaba/5eb357a1cea246c7c847b5608a8fc7e87ea95b58/data/LeeDalley_manuscript_metadata_v2.csv
           ALLEN_EPHYS_URL: https://raw.githubusercontent.com/AllenInstitute/human_patchseq_gaba/5eb357a1cea246c7c847b5608a8fc7e87ea95b58/data/LeeDalley_ephys_fx.csv
         run: |
@@ -58,10 +60,16 @@ jobs:
 
           S3_1="$(resolve_public_s3_url "$ASSET_1")"
           S3_2="$(resolve_public_s3_url "$ASSET_2")"
+          S3_3="$(resolve_public_s3_url "$ASSET_3")"
+          S3_4="$(resolve_public_s3_url "$ASSET_4")"
           curl --fail --location --retry 3 --retry-all-errors "$S3_1" --output /tmp/hf-neuro-data/asset-1.nwb
           curl --fail --location --retry 3 --retry-all-errors "$S3_2" --output /tmp/hf-neuro-data/asset-2.nwb
+          curl --fail --location --retry 3 --retry-all-errors "$S3_3" --output /tmp/hf-neuro-data/asset-3.nwb
+          curl --fail --location --retry 3 --retry-all-errors "$S3_4" --output /tmp/hf-neuro-data/asset-4.nwb
           test "$(stat -c%s /tmp/hf-neuro-data/asset-1.nwb)" -gt 1000000
           test "$(stat -c%s /tmp/hf-neuro-data/asset-2.nwb)" -gt 1000000
+          test "$(stat -c%s /tmp/hf-neuro-data/asset-3.nwb)" -gt 1000000
+          test "$(stat -c%s /tmp/hf-neuro-data/asset-4.nwb)" -gt 1000000
           curl --fail --location "$ALLEN_METADATA_URL" --output /tmp/hf-neuro-data/allen_metadata.csv
           curl --fail --location "$ALLEN_EPHYS_URL" --output /tmp/hf-neuro-data/allen_ephys_fx.csv
           python - <<'PY'
@@ -93,7 +101,7 @@ jobs:
           Path("/tmp/hf-neuro-data/dandi-assets.json").write_text(json.dumps(assets))
           print(f"Fetched {len(assets)} version-pinned DANDI asset metadata records across {pages} page(s)")
           PY
-          file /tmp/hf-neuro-data/asset-1.nwb /tmp/hf-neuro-data/asset-2.nwb /tmp/hf-neuro-data/allen_metadata.csv /tmp/hf-neuro-data/allen_ephys_fx.csv
+          file /tmp/hf-neuro-data/asset-1.nwb /tmp/hf-neuro-data/asset-2.nwb /tmp/hf-neuro-data/asset-3.nwb /tmp/hf-neuro-data/asset-4.nwb /tmp/hf-neuro-data/allen_metadata.csv /tmp/hf-neuro-data/allen_ephys_fx.csv
 
       - name: Inspect both assets and bounded signal samples
         run: |
