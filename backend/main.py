@@ -5,10 +5,11 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, PhysiologicalStateFrameRequest, RespiratoryGasExchangeRequest, SimulationRequest, UnitConversionRequest, WindkesselRequest)
+from .schemas import (CardiovascularRequest, ConservationBalanceRequest, EnergyBalanceRequest, HodgkinHuxleyRequest, MassActionRequest, PhysiologicalStateFrameRequest, RespiratoryGasExchangeRequest, SimulationRequest, UnitConversionRequest, WindkesselRequest, RenalSoluteBalanceRequest)
 from .simulation import run_wright_fisher_demo
 from .cardiovascular import CardiovascularInputs, calculate_cardiovascular_state
 from .cardiovascular_windkessel import WindkesselInputs, simulate_two_element_windkessel
+from .renal import RenalSoluteBalanceInputs, calculate_renal_solute_balance
 from .respiratory import RespiratoryGasExchangeInputs, calculate_respiratory_gas_exchange
 from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_huxley
 from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_balance
@@ -159,6 +160,19 @@ def cardiovascular(request: CardiovascularRequest):
 
 
 
+
+
+
+
+@app.post("/api/renal/solute-balance")
+def renal_solute_balance(request: RenalSoluteBalanceRequest):
+    """Calculate filtered load and urinary excretion for a declared solute."""
+    try:
+        return calculate_renal_solute_balance(
+            RenalSoluteBalanceInputs(**request.model_dump())
+        )
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/cardiovascular/windkessel")
