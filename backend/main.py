@@ -12,6 +12,7 @@ from .neuroscience.hodgkin_huxley import HodgkinHuxleyConfig, simulate_hodgkin_h
 from .thermodynamics.energy_balance import EnergyBalanceInputs, simulate_energy_balance
 from .chemistry.mass_action import ReactionNetwork, simulate_mass_action
 from .universe.ontology import Quantity, build_reference_registry
+from .universe.equations import build_reference_equation_registry
 from .universe.units import DEFAULT_UNITS
 from .universe.conservation import evaluate_conservation_balance
 
@@ -30,6 +31,13 @@ def universe_ontology():
     """Return the extensible cross-scale ontology seed and its coverage audit."""
     return build_reference_registry().to_dict()
 
+
+
+
+@app.get("/api/universe/equations")
+def universe_equations():
+    """Return curated equation metadata, assumptions and solver compatibility."""
+    return build_reference_equation_registry().to_dict()
 
 
 @app.post("/api/physics/convert")
