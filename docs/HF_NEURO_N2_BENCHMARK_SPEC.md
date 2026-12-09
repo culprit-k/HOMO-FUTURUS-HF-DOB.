@@ -1,6 +1,6 @@
 # HF-NEURO N2 — Reproducible Human Neuron Benchmark Specification
 
-**Protocol status:** pre-registration draft; one real NWB asset has been inspected for parser/metadata feasibility. No cohort-level QC, feature extraction, model fitting or benchmark scoring has been performed.  
+**Protocol status:** pre-registration draft; four real NWB files have been parsed across ordinary, unmatched and duplicate-metadata cases, and the complete 706-asset DANDI manifest has a provisional Allen crosswalk. The mapping is not reconciled with archive/paper counts; no cohort-level QC, feature extraction, model fitting or benchmark scoring has been performed.  
 **Version:** 0.1  
 **Date:** 2026-12-09  
 **Primary candidate:** DANDI:000636, subject to a stable version and the gates in the dataset audit.
