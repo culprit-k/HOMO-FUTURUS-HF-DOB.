@@ -81,6 +81,12 @@ The unit and conservation tools are foundational utilities, not universal physic
 - Added synthetic fast/slow process benchmarks.
 - No organ-system equations, delay solver, adaptive integration or physiological validity are implied.
 
+### HF-ORGANISM N5 — evidence audit
+- Audited published cardiovascular, cardiorespiratory, respiratory gas-exchange and renal model families.
+- Identified CellML/Physiome as a model-discovery source, with model-specific licence review required.
+- Defined a staged equation, parameter-provenance, benchmark and data-governance gate before implementation.
+- No new physiological equations are enabled in this audit milestone.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
@@ -99,6 +105,7 @@ The unit and conservation tools are foundational utilities, not universal physic
 - [Physiological state interface](docs/HF_ORGANISM_N2_STATE_INTERFACE.md)
 - [Cross-system coupling contracts](docs/HF_ORGANISM_N3_COUPLING_CONTRACTS.md)
 - [Multi-rate scheduler](docs/HF_ORGANISM_N4_MULTIRATE_SCHEDULER.md)
+- [N5 cardiorespiratory and cardiorenal evidence audit](docs/HF_ORGANISM_N5_EVIDENCE_AUDIT.md)
 - [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application
