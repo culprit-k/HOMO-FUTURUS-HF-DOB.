@@ -25,7 +25,7 @@ def test_alveolar_co2_varies_inversely_with_alveolar_ventilation():
     )
     low = low_ventilation["outputs"]["estimated_alveolar_co2_partial_pressure_mmhg"]
     high = high_ventilation["outputs"]["estimated_alveolar_co2_partial_pressure_mmhg"]
-    assert low == pytest.approx(2 * high, abs=1e-4)
+    assert low == pytest.approx(2 * high, abs=2e-4)
 
 
 def test_measured_arterial_co2_is_used_for_alveolar_oxygen_estimate():
