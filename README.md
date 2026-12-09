@@ -43,6 +43,7 @@ This is a software milestone only. No real DANDI NWB asset has yet been parsed b
 - [First single-asset NWB pilot report](reports/HF_NEURO_DANDI_000636_PILOT_2026-12-09.md)
 - [Two-asset NWB pilot report](reports/HF_NEURO_DANDI_000636_MULTI_ASSET_PILOT_2026-12-09.md)
 - [Asset provenance manifest](data/provenance/hf_neuro_dandi_asset_manifest.csv)
+- [Pseudonymised cell/donor manifest](data/provenance/hf_neuro_dandi_cell_donor_manifest.csv)
 - [Roadmap](docs/ROADMAP.md)
 - [Research charter](docs/RESEARCH_CHARTER.md)
 - [HF-NEURO research plan](docs/HF_NEURO_RESEARCH_PLAN.md)
