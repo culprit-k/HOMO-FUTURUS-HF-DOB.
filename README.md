@@ -67,6 +67,13 @@ The unit and conservation tools are foundational utilities, not universal physic
 - Added `GET /api/organism/state-schema` and `POST /api/organism/validate-state`.
 - No universal normal ranges, clinical interpretation or whole-body dynamics are implied.
 
+### HF-ORGANISM N3 — cross-system coupling contracts
+- Added typed source/target system and physiological-variable interfaces.
+- Added dimensional/unit ownership validation, evidence/provenance rules, delay validation and temporal-policy metadata.
+- Added reference contracts for autonomic, neuroendocrine, respiratory, renal, metabolic, lactate and thermoregulatory exchange.
+- Added `GET /api/organism/coupling-schema`.
+- Feedback edges are represented, not executed; this is not yet an integrated physiological simulator.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
@@ -83,6 +90,7 @@ The unit and conservation tools are foundational utilities, not universal physic
 - [Systems architecture](docs/SYSTEMS_ARCHITECTURE.md)
 - [Whole-organism and future-human architecture](docs/HF_ORGANISM_N1_WHOLE_BODY_ARCHITECTURE.md)
 - [Physiological state interface](docs/HF_ORGANISM_N2_STATE_INTERFACE.md)
+- [Cross-system coupling contracts](docs/HF_ORGANISM_N3_COUPLING_CONTRACTS.md)
 - [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application

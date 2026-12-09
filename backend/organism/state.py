@@ -192,7 +192,7 @@ def build_reference_state_registry() -> PhysiologicalStateRegistry:
         PhysiologicalVariable("cardiac_output", "Cardiac output", "L/min", FLOW,
             ("cardiovascular",), ("systemic_circulation",), Domain.PHYSIOLOGY, TemporalScale.SECONDS),
         PhysiologicalVariable("mean_arterial_pressure", "Mean arterial pressure", "mmHg", PRESSURE,
-            ("cardiovascular",), ("arterial_blood",), Domain.PHYSIOLOGY, TemporalScale.SECONDS),
+            ("cardiovascular", "renal_urinary"), ("arterial_blood",), Domain.PHYSIOLOGY, TemporalScale.SECONDS),
         PhysiologicalVariable("respiratory_rate", "Respiratory rate", "breaths/min", FREQUENCY,
             ("respiratory", "nervous"), ("respiratory_system",), Domain.PHYSIOLOGY, TemporalScale.SECONDS, "rate"),
         PhysiologicalVariable("tidal_volume", "Tidal volume", "mL", VOLUME,

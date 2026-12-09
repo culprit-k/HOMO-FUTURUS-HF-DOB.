@@ -175,3 +175,14 @@ def test_organism_state_validation_endpoint_normalises_units_and_checks_provenan
         }]
     })
     assert invalid.status_code == 422
+
+
+def test_organism_coupling_schema_endpoint_exposes_validated_interfaces():
+    response = client.get("/api/organism/coupling-schema")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["audit"]["contract_count"] >= 8
+    ids = {item["coupling_id"] for item in payload["contracts"]}
+    assert {"autonomic_heart_rate", "renal_pressure_natriuresis",
+            "gut_liver_glucose"} <= ids
+    assert "no feedback equations are executed" in payload["limitations"]

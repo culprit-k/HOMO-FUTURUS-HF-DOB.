@@ -83,6 +83,14 @@
 - Added `GET /api/organism/state-schema` and `POST /api/organism/validate-state`.
 - Remaining: model-specific reference ranges where justified, richer uncertainty/covariance contracts, spatial coordinates, asynchronous multi-rate coupling and validated subsystem equations.
 
+
+### 0.4j — Explicit cross-system coupling contracts
+- Added typed source/target systems and state-variable mappings.
+- Added unit/dimension, ownership, delay and evidence/provenance validation.
+- Added temporal policy metadata and reference autonomic, neuroendocrine, respiratory, renal, metabolic, lactate and thermoregulatory interfaces.
+- Added `GET /api/organism/coupling-schema`.
+- Remaining: multi-rate scheduler, interpolation/event execution, delay handling, feedback stability analysis and validated quantitative transfer functions.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Build respiratory, renal, endocrine, immune, digestive, metabolic, reproductive, musculoskeletal and other peripheral modules.
 - Integrate neural-autonomic, neuroendocrine, neuroimmune, sensory, gut-brain and brain–body couplings.
