@@ -105,18 +105,14 @@ jobs:
               for index, subject_id in enumerate(ids)
           }
 
-          records = []
-          for record in source["records"]:
-              subject_id = record.get("subject", {}).get("subject_id")
-              category_counts = Counter(item["category"] for item in record["series"])
-              table = record.get("icephys_tables", {}).get("sweep_table", {})
-              candidate_ids = {
-                  norm(record.get("nwb", {}).get("identifier")),
-                  norm(record.get("nwb", {}).get("session_id")),
-                  norm(record.get("subject", {}).get("subject_id")),
-                  norm(record.get("source_file", {}).get("file_name"))
+          def crosswalk_for(record):
+              candidate_sources = {
+                  "nwb.identifier": norm(record.get("nwb", {}).get("identifier")),
+                  "nwb.session_id": norm(record.get("nwb", {}).get("session_id")),
+                  "subject.subject_id": norm(record.get("subject", {}).get("subject_id")),
+                  "source_file.file_name": norm(record.get("source_file", {}).get("file_name"))
               }
-              candidate_ids.discard("")
+              candidate_ids = {value for value in candidate_sources.values() if value}
               match_fields = ("nwb_id", "specimen_id_x", "cell_name", "patched_cell_container", "Donor")
               field_matches = {
                   field: [row for row in allen_rows if norm(row.get(field)) in candidate_ids]
@@ -128,9 +124,43 @@ jobs:
                   for row in rows
               }.values()
               matched_rows = list(matched_rows)
-              matched_specimens = {norm(row.get("specimen_id_x")) for row in matched_rows if norm(row.get("specimen_id_x"))}
-              matched_donors = {norm(row.get("Donor")) for row in matched_rows if norm(row.get("Donor"))}
-              matched_types = {norm(row.get("Transcriptomic_type ")) for row in matched_rows if norm(row.get("Transcriptomic_type "))}
+              nwb_id_values = {norm(row.get("nwb_id")) for row in field_matches["nwb_id"]}
+              nwb_id_match_sources = [
+                  source for source, value in candidate_sources.items()
+                  if value and value in nwb_id_values
+              ]
+              return candidate_sources, field_matches, matched_rows, nwb_id_match_sources
+
+          crosswalks = {
+              record["source_file"]["dandi_asset_id"]: crosswalk_for(record)
+              for record in source["records"]
+          }
+          matched_nwb_rows = [
+              row
+              for _sources, field_matches, _all_rows, _match_sources in crosswalks.values()
+              for row in field_matches["nwb_id"]
+          ]
+          specimen_values = sorted({
+              norm(row.get("specimen_id_x"))
+              for row in matched_nwb_rows if norm(row.get("specimen_id_x"))
+          })
+          donor_values = sorted({
+              norm(row.get("Donor"))
+              for row in matched_nwb_rows if norm(row.get("Donor"))
+          })
+          cell_group_labels = {value: f"cell_{index + 1:03d}" for index, value in enumerate(specimen_values)}
+          donor_group_labels = {value: f"donor_{index + 1:03d}" for index, value in enumerate(donor_values)}
+
+          records = []
+          for record in source["records"]:
+              subject_id = record.get("subject", {}).get("subject_id")
+              category_counts = Counter(item["category"] for item in record["series"])
+              table = record.get("icephys_tables", {}).get("sweep_table", {})
+              _candidate_sources, field_matches, matched_rows, nwb_id_match_sources = crosswalks[record["source_file"]["dandi_asset_id"]]
+              nwb_matched_rows = field_matches["nwb_id"]
+              matched_specimens = {norm(row.get("specimen_id_x")) for row in nwb_matched_rows if norm(row.get("specimen_id_x"))}
+              matched_donors = {norm(row.get("Donor")) for row in nwb_matched_rows if norm(row.get("Donor"))}
+              matched_types = {norm(row.get("Transcriptomic_type ")) for row in nwb_matched_rows if norm(row.get("Transcriptomic_type "))}
               cell_ids = {
                   item.get("electrode", {}).get("cell_id")
                   for item in record["series"]
@@ -188,15 +218,19 @@ jobs:
                       "field_values_exported": False
                   },
                   "allen_metadata_crosswalk": {
-                      "matched_by_nwb_id": len(field_matches["nwb_id"]),
+                      "status": "matched_by_nwb_id" if nwb_id_match_sources and matched_specimens and matched_donors else "unresolved",
+                      "nwb_id_match_sources": nwb_id_match_sources,
+                      "matched_by_nwb_id": len(nwb_matched_rows),
                       "matched_by_specimen_id": len(field_matches["specimen_id_x"]),
                       "matched_by_cell_name": len(field_matches["cell_name"]),
                       "matched_by_patched_cell_container": len(field_matches["patched_cell_container"]),
                       "matched_by_donor": len(field_matches["Donor"]),
+                      "matched_cell_groups": sorted(cell_group_labels[value] for value in matched_specimens if value in cell_group_labels),
+                      "matched_donor_groups": sorted(donor_group_labels[value] for value in matched_donors if value in donor_group_labels),
                       "unique_specimens_matched": len(matched_specimens),
                       "unique_donors_matched": len(matched_donors),
                       "unique_transcriptomic_types_matched": len(matched_types),
-                      "matched_rows_with_ephys": sum(norm(row.get("Has_ephys")).lower() == "true" for row in matched_rows)
+                      "matched_rows_with_ephys": sum(norm(row.get("Has_ephys")).lower() == "true" for row in nwb_matched_rows)
                   },
                   "series_categories": dict(category_counts),
                   "sweep_table": {
@@ -231,7 +265,9 @@ jobs:
                   "file": "data/LeeDalley_manuscript_metadata_v2.csv",
                   "license_note": "Allen Institute Software License with non-commercial restriction; file not redistributed",
                   "row_count": len(allen_rows),
-                  "rows_with_nwb_id": allen_nwb_id_count
+                  "rows_with_nwb_id": allen_nwb_id_count,
+                  "unique_cell_specimens_matched": len(specimen_values),
+                  "unique_donors_matched": len(donor_values)
               },
               "records": records,
               "raw_data_in_artifact": False,
