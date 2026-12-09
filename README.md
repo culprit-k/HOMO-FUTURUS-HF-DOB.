@@ -42,6 +42,17 @@ The programme explicitly spans mathematics, classical and quantum physics, chemi
 
 **Scientific boundary:** DANDI:000636 version `0.241120.0510` is marked DRAFT. A 706-asset manifest crosswalk is available, but 16 assets remain unmatched and counts do not reconcile (690 mapped specimen IDs vs 616 archive-reported cells; 102 mapped donors vs 109 archive-reported subjects). This is not a validated cohort, feature-extraction benchmark, human-neuron model fit or biological validation. The Allen companion metadata repository has a separate non-commercial licence. No cognitive or consciousness claims are made.
 
+
+### HF-DOB 0.4e — universal ontology and physics utilities
+
+- Open-world registry for representative entities and interactions from subatomic/field scales through organisms, ecosystems, planets, stars, galaxies and cosmological domains.
+- SI dimensional algebra, explicit unit conversion and uncertainty propagation; unknown and incompatible units are rejected.
+- Generic conservation residual evaluator for declared system boundaries and signed external exchange.
+- API endpoints: `GET /api/universe/ontology`, `POST /api/physics/convert`, and `POST /api/physics/conservation-balance`.
+- Scope includes mathematics, physics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, ecology, Earth science, astronomy/cosmology, computational science and AI.
+
+The unit and conservation tools are foundational utilities, not universal physics solvers. Affine units, domain-specific balance laws, automatic flux extraction, a general equation/solver registry and cross-scale coupling remain future work.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
