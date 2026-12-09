@@ -73,3 +73,8 @@ Next steps after a permitted asset is locally available:
 PyNWB documentation:
 - https://pynwb.readthedocs.io/en/stable/tutorials/domain/plot_icephys.html
 - https://pynwb.readthedocs.io/en/stable/pynwb.icephys.html
+
+
+## Controlled one-asset pilot run
+
+A GitHub Actions workflow, `.github/workflows/hf-neuro-pilot.yml`, performs a one-asset inspection of the version-pinned DANDI:000636 pilot. It downloads the asset into the ephemeral runner, runs metadata inventory plus bounded descriptive signal QC, removes the raw NWB file and internal report, and uploads only an aggregate report without subject identifiers or raw recordings. The archive version is marked DRAFT; this workflow is a technical parsing pilot, not approval for cohort modelling or a biological validation claim. Review the workflow artifact and run logs before interpreting results.
