@@ -1,6 +1,6 @@
 # HF-NEURO N2 — Reproducible Human Neuron Benchmark Specification
 
-**Protocol status:** pre-registration draft; no benchmark data have yet been downloaded, inspected, or analysed.  
+**Protocol status:** pre-registration draft; one real NWB asset has been inspected for parser/metadata feasibility. No cohort-level QC, feature extraction, model fitting or benchmark scoring has been performed.  
 **Version:** 0.1  
 **Date:** 2026-12-09  
 **Primary candidate:** DANDI:000636, subject to a stable version and the gates in the dataset audit.
@@ -120,8 +120,8 @@ Each experiment must record:
 ## 12. Current status
 
 - Dataset desk audit: completed; see [OPEN_HUMAN_NEURON_DATASET_AUDIT.md](OPEN_HUMAN_NEURON_DATASET_AUDIT.md).
-- Raw NWB inspection: not started.
-- QC manifest: not created.
+- Raw NWB inspection: one DANDI:000636 asset parsed (NWB 2.3.0); legacy SweepTable references verified for 61 sweep groups (51 current-clamp pairs and 10 voltage-clamp pairs).
+- QC manifest: one-asset technical report exists; no cohort-wide, donor-level or manually adjudicated QC manifest yet.
 - Model fitting: not started.
 - Human-cell benchmark results: none.
 - Validation level: software/numerical testing of the existing squid reference module only; no human-neuron empirical validation.
