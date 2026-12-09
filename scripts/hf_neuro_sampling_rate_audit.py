@@ -58,12 +58,24 @@ def build_report(paths: list[str | Path], expected_hz: float = 50000.0) -> dict[
                     continue
                 rates.add(rate)
                 by_category.setdefault(category, Counter())[rate] += 1
-            files[str(identity)] = {
+            item = {
                 "rates": rates,
                 "series_count": series_count,
                 "unresolved_count": unresolved_count,
                 "by_category": by_category,
             }
+            key = str(identity)
+            if key in files:
+                previous = files[key]
+                if (
+                    previous["rates"] != item["rates"]
+                    or previous["series_count"] != item["series_count"]
+                    or previous["unresolved_count"] != item["unresolved_count"]
+                    or previous["by_category"] != item["by_category"]
+                ):
+                    raise ValueError(f"conflicting audit records for the same asset: {key}")
+                continue
+            files[key] = item
 
     rate_file_counts: Counter[str] = Counter()
     rate_series_counts: Counter[str] = Counter()
