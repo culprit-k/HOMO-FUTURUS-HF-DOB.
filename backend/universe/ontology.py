@@ -283,8 +283,20 @@ def build_reference_registry() -> UniverseRegistry:
                (Domain.PHYSICS, Domain.ASTRONOMY)),
         Entity("galaxy", "Galaxy", "galactic_system", Scale.GALACTIC,
                (Domain.PHYSICS, Domain.ASTRONOMY)),
+        Entity("quantum_field", "Quantum field", "field", Scale.SUBATOMIC,
+               (Domain.PHYSICS, Domain.MATHEMATICS)),
+        Entity("quasiparticle", "Quasiparticle", "emergent_excitation", Scale.SUBATOMIC,
+               (Domain.PHYSICS, Domain.CHEMISTRY)),
+        Entity("black_hole", "Black hole", "compact_astrophysical_object", Scale.STELLAR,
+               (Domain.PHYSICS, Domain.ASTRONOMY)),
+        Entity("dark_matter_candidate", "Dark-matter candidate", "hypothetical_entity", Scale.COSMIC,
+               (Domain.PHYSICS, Domain.ASTRONOMY), evidence=EvidenceClass.SPECULATIVE),
         Entity("cosmic_region", "Cosmic region / spacetime domain", "spacetime_region",
                Scale.COSMIC, (Domain.PHYSICS, Domain.ASTRONOMY, Domain.MATHEMATICS)),
+        Entity("algorithm", "Mathematical algorithm", "computational_method", Scale.CROSS_SCALE,
+               (Domain.MATHEMATICS, Domain.COMPUTATIONAL_SCIENCE)),
+        Entity("ai_model", "Artificial-intelligence model", "computational_model", Scale.CROSS_SCALE,
+               (Domain.MATHEMATICS, Domain.COMPUTATIONAL_SCIENCE, Domain.ARTIFICIAL_INTELLIGENCE)),
     ]
     for entity in seed_entities:
         r.add_entity(entity)
@@ -311,6 +323,12 @@ def build_reference_registry() -> UniverseRegistry:
         Interaction("gravity", "star", "planet",
                     "gravitational interaction", (Domain.PHYSICS, Domain.ASTRONOMY),
                     conserved_quantities=("energy", "linear momentum", "angular momentum")),
+        Interaction("numerical_integration", "algorithm", "neuron",
+                    "numerical solution of dynamical equations",
+                    (Domain.MATHEMATICS, Domain.COMPUTATIONAL_SCIENCE, Domain.PHYSICS)),
+        Interaction("model_inference", "ai_model", "organism",
+                    "data-driven parameter or state inference",
+                    (Domain.ARTIFICIAL_INTELLIGENCE, Domain.MATHEMATICS, Domain.BIOLOGY)),
     ]
     for interaction in seed_interactions:
         r.add_interaction(interaction)
