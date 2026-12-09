@@ -6,10 +6,10 @@ registered without changing the core schema.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from enum import Enum
 import math
-from typing import Iterable, Mapping
+from typing import Mapping
 
 
 class Scale(str, Enum):
