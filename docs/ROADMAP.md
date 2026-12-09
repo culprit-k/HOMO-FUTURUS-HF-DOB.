@@ -46,7 +46,9 @@
 ### 0.4e — Open-world universe ontology and multiphysics contract
 - Added extensible entity/interaction registry spanning subatomic through cosmic scales.
 - Added SI base-dimension algebra, typed quantities, evidence/provenance requirements and registry validation.
-- Added API endpoint `GET /api/universe/ontology`.
+- Added explicit registered-unit conversion with uncertainty propagation and dimensional rejection.
+- Added a generic conservation residual evaluator for declared signed external exchange.
+- Added API endpoints `GET /api/universe/ontology`, `POST /api/physics/convert` and `POST /api/physics/conservation-balance`.
 - Added explicit coverage map for mathematics, physics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, ecology, Earth science, astronomy/cosmology and AI.
 - Remaining: affine unit conversions, richer typed relation semantics beyond the starter parent field, equation/solver registry, domain-specific balance laws and automated flux extraction, and cross-scale coupling scheduler.
 
