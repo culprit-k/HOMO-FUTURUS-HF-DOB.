@@ -271,6 +271,33 @@ def _icephys_table_summary(nwbfile: Any) -> dict[str, Any]:
                 entry[f"{category}_column_names"] = [
                     str(column) for column in getattr(subtable, "colnames", ())
                 ]
+        if name == "sweep_table":
+            try:
+                sweep_values = table["sweep_number"][:]
+                sweep_numbers = sorted({int(value) for value in sweep_values})
+                grouped = []
+                for sweep_number in sweep_numbers:
+                    members = list(table.get_series(sweep_number))
+                    categories = [_category(member) for member in members]
+                    grouped.append({
+                        "sweep_number": sweep_number,
+                        "series_count": len(members),
+                        "categories": categories,
+                    })
+                entry["unique_sweep_count"] = len(grouped)
+                entry["sweep_groups"] = grouped
+                entry["current_clamp_paired_sweep_numbers"] = [
+                    group["sweep_number"] for group in grouped
+                    if "current_clamp_response" in group["categories"]
+                    and "current_clamp_stimulus" in group["categories"]
+                ]
+                entry["voltage_clamp_paired_sweep_numbers"] = [
+                    group["sweep_number"] for group in grouped
+                    if "voltage_clamp_response" in group["categories"]
+                    and "voltage_clamp_stimulus" in group["categories"]
+                ]
+            except (AttributeError, KeyError, TypeError, ValueError, RuntimeError) as exc:
+                entry["sweep_group_inspection_error"] = type(exc).__name__
         if name == "intracellular_recordings":
             try:
                 frame = table.to_dataframe(
