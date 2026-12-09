@@ -241,6 +241,50 @@ def _nwb_file_version(path: Path, fallback: Any = None) -> str | None:
     return _text(fallback)
 
 
+
+def _icephys_table_summary(nwbfile: Any) -> dict[str, Any]:
+    """Summarise NWB intracellular-recording hierarchy without exporting row values."""
+    names = (
+        "intracellular_recordings",
+        "icephys_simultaneous_recordings",
+        "icephys_sequential_recordings",
+        "icephys_repetitions",
+        "icephys_experimental_conditions",
+    )
+    result: dict[str, Any] = {}
+    for name in names:
+        table = getattr(nwbfile, name, None)
+        if table is None:
+            result[name] = {"present": False, "row_count": 0}
+            continue
+        columns = getattr(table, "colnames", ())
+        entry: dict[str, Any] = {
+            "present": True,
+            "row_count": int(len(table)),
+            "column_names": [str(column) for column in columns],
+        }
+        for category in ("electrodes", "stimuli", "responses"):
+            subtable = getattr(table, category, None)
+            if subtable is not None:
+                entry[f"{category}_row_count"] = int(len(subtable))
+                entry[f"{category}_column_names"] = [
+                    str(column) for column in getattr(subtable, "colnames", ())
+                ]
+        if name == "intracellular_recordings":
+            try:
+                frame = table.to_dataframe(
+                    electrode_refs_as_objectids=True,
+                    stimulus_refs_as_objectids=True,
+                    response_refs_as_objectids=True,
+                )
+                entry["dataframe_row_count"] = int(len(frame))
+                entry["dataframe_column_labels"] = [str(column) for column in frame.columns]
+            except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+                entry["dataframe_inspection_error"] = type(exc).__name__
+        result[name] = entry
+    return result
+
+
 def _subject(nwbfile: Any) -> dict[str, Any]:
     subject = getattr(nwbfile, "subject", None)
     if subject is None:
@@ -283,6 +327,7 @@ def inspect_nwb_file(
         nwb_version = _nwb_file_version(source, getattr(nwbfile, "nwb_version", None))
         identifier = _text(getattr(nwbfile, "identifier", None))
         session_id = _text(getattr(nwbfile, "session_id", None))
+        icephys_tables = _icephys_table_summary(nwbfile)
 
     response_sweeps = {
         item["sweep_number"] for item in series
@@ -327,6 +372,7 @@ def inspect_nwb_file(
         },
         "nwb": {"version": nwb_version, "identifier": identifier, "session_id": session_id},
         "subject": subject,
+        "icephys_tables": icephys_tables,
         "series": series,
         "summary": {
             "intracellular_series_count": len(series),
