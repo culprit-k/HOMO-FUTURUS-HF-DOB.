@@ -32,9 +32,9 @@ The starter registry includes representative kinds across:
 - Supramolecular complexes and organelles
 - Cells, neurons, tissues and organs
 - Organisms, populations and ecosystems
-- Planetary, stellar, galactic and cosmic domains
+- Planetary, stellar, galactic and cosmic domains, including black holes, quantum fields, quasiparticles and explicitly speculative dark-matter candidates\n- Mathematical algorithms and AI models as cross-scale computational entities
 
-The schema supports user-defined kinds, so future catalogues can include additional particles, quasiparticles, fields, chemical species, organisms, anatomical structures, engineered systems, astronomical objects and unknown/hypothetical entities. The registry does not assume that all categories are equally well understood or measurable.
+The optional `parent_id` points from a narrower entity to its broader containing context (for example, neuron → cell → tissue → brain → organism). It is a simple containment scaffold, not a universal relation system; orbital, causal, interaction, ancestry and other relation types need explicit typed edges in a later milestone.\n\nThe schema supports user-defined kinds, so future catalogues can include additional particles, quasiparticles, fields, chemical species, organisms, anatomical structures, engineered systems, astronomical objects and unknown/hypothetical entities. The registry does not assume that all categories are equally well understood or measurable.
 
 ## Typed state variables and dimensional analysis
 
