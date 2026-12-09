@@ -135,7 +135,12 @@ def _electrode(series: Any) -> dict[str, Any] | None:
     return {key: value for key, value in result.items() if value is not None}
 
 
-def _sample_qc(data: Any, max_points: int) -> dict[str, Any]:
+def _sample_qc(
+    data: Any, max_points: int, conversion: float = 1.0, offset: float = 0.0
+) -> dict[str, Any]:
+    """Summarise bounded samples after applying NWB conversion and offset."""
+    if not math.isfinite(conversion) or not math.isfinite(offset):
+        raise ValueError("NWB conversion and offset must be finite")
     shape = getattr(data, "shape", None)
     if shape is None:
         shape = np.asarray(data).shape
@@ -143,6 +148,8 @@ def _sample_qc(data: Any, max_points: int) -> dict[str, Any]:
     stride = max(1, int(math.ceil(sample_count / max_points)))
     sample = np.asarray(data[::stride], dtype=float).reshape(-1)
     sample = sample[:max_points]
+    # NWB TimeSeries physical values are raw data * conversion + offset.
+    sample = sample * conversion + offset
     finite = sample[np.isfinite(sample)]
     if finite.size == 0:
         return {
@@ -161,6 +168,9 @@ def _sample_qc(data: Any, max_points: int) -> dict[str, Any]:
         "mean": float(np.mean(finite)),
         "standard_deviation": float(np.std(finite)),
         "fraction_equal_to_first": float(np.mean(np.abs(finite - first) <= tolerance)),
+        "values_are_nwb_converted": True,
+        "applied_conversion": float(conversion),
+        "applied_offset": float(offset),
     }
 
 
@@ -208,8 +218,27 @@ def _series_record(series: Any, role: str, config: NWBAuditConfig) -> dict[str, 
         if value is not None:
             record[field] = value
     if config.scan_signal_data and data is not None:
-        record["sample_qc"] = _sample_qc(data, config.max_sample_points)
+        conversion = float(getattr(series, "conversion", 1.0) or 1.0)
+        offset = float(getattr(series, "offset", 0.0) or 0.0)
+        record["sample_qc"] = _sample_qc(
+            data, config.max_sample_points, conversion=conversion, offset=offset
+        )
     return record
+
+
+def _nwb_file_version(path: Path, fallback: Any = None) -> str | None:
+    """Read the NWB root nwb_version attribute when available."""
+    try:
+        import h5py
+        with h5py.File(path, "r") as handle:
+            value = handle.attrs.get("nwb_version")
+        if isinstance(value, bytes):
+            value = value.decode("utf-8", errors="replace")
+        if value is not None:
+            return _text(value)
+    except (ImportError, OSError, ValueError, TypeError):
+        pass
+    return _text(fallback)
 
 
 def _subject(nwbfile: Any) -> dict[str, Any]:
@@ -251,7 +280,7 @@ def inspect_nwb_file(
                 record = _series_record(item, role, config)
                 if record is not None:
                     series.append(record)
-        nwb_version = _text(getattr(nwbfile, "nwb_version", None))
+        nwb_version = _nwb_file_version(source, getattr(nwbfile, "nwb_version", None))
         identifier = _text(getattr(nwbfile, "identifier", None))
         session_id = _text(getattr(nwbfile, "session_id", None))
 
