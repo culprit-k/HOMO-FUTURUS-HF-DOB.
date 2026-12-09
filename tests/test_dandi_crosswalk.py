@@ -91,3 +91,18 @@ def test_dandi_crosswalk_handles_missing_session_and_non_nwb_assets():
     statuses = {row["asset_id"]: row["crosswalk_status"] for row in result["asset_records"]}
     assert statuses["no-session"] == "missing_session_token"
     assert statuses["not-nwb"] == "not_nwb"
+
+
+def test_dandi_crosswalk_collapses_duplicate_rows_for_same_cell_and_donor():
+    assets = [{"asset_id": "asset-1", "path": "sub-01/sub-01_ses-101_icephys.nwb", "size": 100}]
+    metadata = [
+        _metadata(101, 501, "donor-A", transcript="type-A"),
+        _metadata(101, 501, "donor-A", transcript="type-A"),
+    ]
+    result = build_crosswalk(assets, metadata, [], dandiset_id="000636", version="test")
+    assert result["summary"]["nwb_assets_matched"] == 1
+    assert result["summary"]["nwb_assets_duplicate_metadata_rows_collapsed"] == 1
+    assert result["summary"]["nwb_assets_ambiguous"] == 0
+    assert result["summary"]["unique_cell_specimens_matched"] == 1
+    assert result["asset_records"][0]["crosswalk_status"] == "matched_duplicate_metadata_rows_collapsed"
+    assert result["asset_records"][0]["metadata_rows_matched"] == 2
