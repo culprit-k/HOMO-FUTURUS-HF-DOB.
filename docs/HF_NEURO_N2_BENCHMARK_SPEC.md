@@ -3,7 +3,7 @@
 **Protocol status:** pre-registration draft; no benchmark data have yet been downloaded, inspected, or analysed.  
 **Version:** 0.1  
 **Date:** 2026-12-09  
-**Primary candidate:** DANDI:000228, subject to the gates in the dataset audit.
+**Primary candidate:** DANDI:000636, subject to a stable version and the gates in the dataset audit.
 
 ## 1. Research question
 
@@ -14,8 +14,8 @@ This is a cellular electrophysiology question. It does not test memory, reasonin
 ## 2. Analysis unit and cohort
 
 - Primary observational unit: a recorded cell; generalisation unit: human donor/subject.
-- Primary cohort candidate: eligible human current-clamp cells in a single frozen DANDI:000228 version.
-- Secondary cohort: DANDI:000337, only after checking donor overlap, protocol compatibility and cell metadata.
+- Primary cohort candidate: eligible human current-clamp cells in a single frozen DANDI:000636 version.
+- Secondary cohorts: DANDI:000228 and DANDI:000337, only after checking donor overlap, protocol compatibility and cell metadata.
 - DANDI:001855 and Allen Cell Types are supplementary until anatomical, donor, protocol and licence gaps are resolved.
 - Freeze an asset manifest before analysis: Dandiset/version DOI, asset identifier, file path, checksum, NWB version, subject ID (archive pseudonym), cell ID, brain region/layer where available, cell-type annotation and protocol metadata.
 - Exclude no cell silently. Record every exclusion and reason in a machine-readable manifest.
@@ -128,6 +128,7 @@ Each experiment must record:
 
 ## References
 
+- DANDI:000636 — https://dandiarchive.org/dandiset/000636
 - DANDI:000228 — https://dandiarchive.org/dandiset/000228
 - DANDI:000337 — https://dandiarchive.org/dandiset/000337
 - DANDI:001855 — https://dandiarchive.org/dandiset/001855
