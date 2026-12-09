@@ -87,6 +87,7 @@ jobs:
               "series_categories": dict(Counter(x["category"] for x in record["series"])),
               "series_units": dict(unit_counts),
               "summary": record["summary"],
+              "icephys_tables": record.get("icephys_tables", {}),
               "qc": record["qc"],
               "signal_sample_qc": [
                   {
