@@ -219,6 +219,22 @@ def build_reference_state_registry() -> PhysiologicalStateRegistry:
             ("metabolic_adipose", "musculoskeletal"), ("whole_organism",), Domain.BIOLOGY, TemporalScale.DAYS_TO_MONTHS),
         PhysiologicalVariable("skeletal_muscle_force", "Skeletal muscle force", "N", MASS * LENGTH / (TIME ** 2),
             ("musculoskeletal", "nervous"), ("skeletal_muscle",), Domain.PHYSICS, TemporalScale.MILLISECONDS),
+        PhysiologicalVariable("minute_ventilation", "Minute ventilation", "L/min", FLOW,
+            ("respiratory",), ("airways", "lung"), Domain.PHYSIOLOGY, TemporalScale.SECONDS, "rate"),
+        PhysiologicalVariable("alveolar_ventilation", "Alveolar ventilation", "L/min", FLOW,
+            ("respiratory",), ("alveoli",), Domain.PHYSIOLOGY, TemporalScale.SECONDS, "rate"),
+        PhysiologicalVariable("carbon_dioxide_production", "Metabolic carbon dioxide production", "mL/min", FLOW,
+            ("metabolic_adipose",), ("whole_organism",), Domain.PHYSIOLOGY, TemporalScale.MINUTES, "rate"),
+        PhysiologicalVariable("arterial_co2_partial_pressure", "Arterial carbon dioxide partial pressure", "mmHg", PRESSURE,
+            ("respiratory", "hematologic"), ("arterial_blood",), Domain.PHYSIOLOGY, TemporalScale.SECONDS),
+        PhysiologicalVariable("alveolar_co2_partial_pressure", "Alveolar carbon dioxide partial pressure", "mmHg", PRESSURE,
+            ("respiratory",), ("alveolar_gas",), Domain.PHYSIOLOGY, TemporalScale.SECONDS),
+        PhysiologicalVariable("alveolar_oxygen_partial_pressure", "Alveolar oxygen partial pressure", "mmHg", PRESSURE,
+            ("respiratory",), ("alveolar_gas",), Domain.PHYSIOLOGY, TemporalScale.SECONDS),
+        PhysiologicalVariable("inspired_oxygen_fraction", "Inspired oxygen fraction", "1", DIMENSIONLESS,
+            ("respiratory",), ("inspired_gas",), Domain.PHYSIOLOGY, TemporalScale.SECONDS, "ratio"),
+        PhysiologicalVariable("respiratory_quotient", "Respiratory quotient", "1", DIMENSIONLESS,
+            ("respiratory", "metabolic_adipose"), ("whole_organism",), Domain.PHYSIOLOGY, TemporalScale.MINUTES, "ratio"),
     )
     for variable in variables:
         registry.add_variable(variable)
