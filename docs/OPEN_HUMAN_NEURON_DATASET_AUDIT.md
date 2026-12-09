@@ -1,7 +1,7 @@
 # HF-NEURO N2 — Open Human Neuronal Electrophysiology Dataset Audit
 
 **Audit date:** 2026-12-09  
-**Status:** desk audit of public archive metadata and official project documentation; raw NWB assets have not been downloaded or inspected.  
+**Status:** desk audit plus a successful single-asset NWB parsing pilot. One raw asset from DANDI:000636 was downloaded in an ephemeral GitHub Actions runner, inspected with PyNWB, checksummed, and removed after a de-identified aggregate report was produced. The Dandiset version remains DRAFT; this is a technical parsing pilot, not cohort validation.  
 **Decision:** proceed to a controlled metadata-and-file audit, not yet to model fitting or a human-neuron validation claim.
 
 ## Scope and inclusion rules
@@ -12,7 +12,19 @@ Archive counts below are the DANDI landing-page metadata observed on the audit d
 
 ## Candidate datasets
 
-### 1. DANDI:000228 — 20220330_AIBS_Patchseq_human
+### 1. DANDI:000636 — Human interneuron patch-seq electrophysiology
+
+- Landing page: https://dandiarchive.org/dandiset/000636
+- Version DOI shown: https://doi.org/10.48324/dandi.000636/0.241120.0510
+- Snapshot: 706 files; 24.5 GB; 616 cells; 109 human subjects; version 0.241120.0510 (DRAFT in archive metadata).
+- Modality: human neocortical interneuron Patch-seq; current-clamp and voltage-clamp; NWB.
+- Access/licence shown: DANDI OpenAccess; SPDX CC-BY-4.0.
+- Suitability: **leading pilot and primary-cohort candidate** because the archive describes human neocortical interneurons and reports a larger cell/subject inventory than the other candidates reviewed.
+- Pilot asset inspected: `sub-1000181910_ses-1000781418_icephys.nwb`; 32,647,457 bytes; asset UUID `b295a1cf-4148-417b-a8cf-76c09750d0d5`; SHA-256 `a817612a35b0809a31dace85829b8337a688f2f8e9898c952a164647c672bb6d`.
+- First-pass PyNWB inventory: 122 series total — 51 current-clamp responses, 51 current-clamp stimuli, 10 voltage-clamp responses and 10 voltage-clamp stimuli. The parser found 51 current-clamp sweep IDs matched by equal sweep number. These are series/sweeps in one NWB file, **not 51 independent cells or subjects**.
+- Limitations/gaps: DANDI version is DRAFT; archive summary counts are not independently reconstructed cohort counts. The single asset does not establish total usable cells, protocol compatibility across the cohort, donor independence, anatomical layer/cell subtype, access-resistance distributions, or quality eligibility. Verify intracellular recording tables and all conversion/offset metadata before physical signal interpretation. Consent/ethics and permitted secondary-use scope still require source-document review.
+
+### 2. DANDI:000228 — 20220330_AIBS_Patchseq_human
 
 - Landing page: https://dandiarchive.org/dandiset/000228
 - Version DOI shown: https://doi.org/10.48324/dandi.000228/0.260829.2040
@@ -20,10 +32,10 @@ Archive counts below are the DANDI landing-page metadata observed on the audit d
 - Modality: Patch-seq; current-clamp and voltage-clamp series; NWB.
 - Archive metadata: human; Patch-seq; keywords include neocortical; U01 Lein PatchSeq upload March 2022.
 - Access/licence shown: DANDI OpenAccess; SPDX CC-BY-4.0.
-- Suitability: **first candidate for the primary pilot**, because the archive metadata reports the largest subject count among the reviewed candidates and both current- and voltage-clamp recordings.
+- Suitability: **secondary cohort / replication candidate**, because the archive metadata reports the largest subject count among the reviewed candidates and both current- and voltage-clamp recordings.
 - Limitations/gaps: archive metadata does not establish the number of usable cells, sweeps, protocols, or quality-controlled current-clamp traces. The anatomical metadata is incomplete on the landing page; do not assume a precise cortical layer or cell class from the project name. Donor-level covariates, tissue context, temperature, series resistance, recording quality, consent/ethics documentation, and asset-level attribution still require inspection.
 
-### 2. DANDI:000337 — 20220917_AIBS_Patchseq_human
+### 3. DANDI:000337 — 20220917_AIBS_Patchseq_human
 
 - Landing page: https://dandiarchive.org/dandiset/000337
 - Version DOI shown: https://doi.org/10.48324/dandi.000337/0.260917.2218
@@ -33,7 +45,7 @@ Archive counts below are the DANDI landing-page metadata observed on the audit d
 - Suitability: **high-priority secondary cohort / replication candidate**, with an explicit neocortical description.
 - Limitations/gaps: smaller subject count and file count; usable-cell count and recording-protocol comparability are not established from the landing page. Must inspect donor overlap with other Patch-seq uploads before treating it as independent replication.
 
-### 3. DANDI:001855 — 20260623_AIBS_Patchseq_BICAN_human
+### 4. DANDI:001855 — 20260623_AIBS_Patchseq_BICAN_human
 
 - Landing page: https://dandiarchive.org/dandiset/001855
 - Version DOI shown: https://doi.org/10.48324/dandi.001855/0.260713.1811
@@ -71,12 +83,13 @@ Archive counts below are the DANDI landing-page metadata observed on the audit d
 
 ## Decision and blockers
 
-**Proceed:** metadata inventory and controlled NWB inspection for DANDI:000228 first, then compare DANDI:000337. Keep DANDI:001855 supplementary until region/protocol gaps are resolved.
+**Proceed:** use DANDI:000636 for the pilot and proposed primary cohort, subject to publication of a stable version and full QC. Compare DANDI:000228 and DANDI:000337 as secondary cohorts after donor overlap and protocol comparability checks. Keep DANDI:001855 supplementary until region/protocol gaps are resolved.
 
 **Blocked:** model fitting, parameter claims, train/test split construction and human-cell validation remain blocked until raw assets and donor/cell metadata are inspected, ethics/consent and version-specific terms are verified, and usable current-clamp protocols are enumerated. No raw dataset was downloaded or analysed during this desk audit.
 
 ## Source register
 
+- DANDI:000636 — https://dandiarchive.org/dandiset/000636
 - DANDI:000228 — https://dandiarchive.org/dandiset/000228
 - DANDI:000337 — https://dandiarchive.org/dandiset/000337
 - DANDI:001855 — https://dandiarchive.org/dandiset/001855
