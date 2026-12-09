@@ -75,6 +75,14 @@
 - Explicitly separate reference human biology, comparative evidence, acclimatisation, development, medical intervention, engineering and speculative evolutionary scenarios.
 - Remaining: common state/interface contracts and independently validated subsystem models.
 
+
+### 0.4i — Shared physiological state and interface contract
+- Added 18 typed cross-system physiological variables with owning systems, compartments, dimensions, units and temporal-scale classes.
+- Added explicit physiological unit conversions, including bpm, breaths/min, mmHg, mV, L/min, mL/min and mmol/L.
+- Added evidence/provenance-aware observation and state-frame validation with SI-normalised output.
+- Added `GET /api/organism/state-schema` and `POST /api/organism/validate-state`.
+- Remaining: model-specific reference ranges where justified, richer uncertainty/covariance contracts, spatial coordinates, asynchronous multi-rate coupling and validated subsystem equations.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Build respiratory, renal, endocrine, immune, digestive, metabolic, reproductive, musculoskeletal and other peripheral modules.
 - Integrate neural-autonomic, neuroendocrine, neuroimmune, sensory, gut-brain and brain–body couplings.

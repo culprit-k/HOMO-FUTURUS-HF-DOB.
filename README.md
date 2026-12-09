@@ -60,6 +60,13 @@ The unit and conservation tools are foundational utilities, not universal physic
 - Added `GET /api/organism/systems` for the machine-readable atlas.
 - Future-human research axes are explicitly hypotheses, not evolutionary predictions. The atlas does not yet implement a validated whole-body simulator.
 
+### HF-ORGANISM N2 — shared physiological state interface
+- Added a unit-aware physiological variable schema with 18 cross-system state variables.
+- Added explicit SI conversions for common physiological units, including bpm, mmHg, mV, L/min and mmol/L.
+- Added evidence/provenance-aware state-frame validation and SI-normalised output.
+- Added `GET /api/organism/state-schema` and `POST /api/organism/validate-state`.
+- No universal normal ranges, clinical interpretation or whole-body dynamics are implied.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
@@ -75,6 +82,7 @@ The unit and conservation tools are foundational utilities, not universal physic
 - [HF-NEURO research plan](docs/HF_NEURO_RESEARCH_PLAN.md)
 - [Systems architecture](docs/SYSTEMS_ARCHITECTURE.md)
 - [Whole-organism and future-human architecture](docs/HF_ORGANISM_N1_WHOLE_BODY_ARCHITECTURE.md)
+- [Physiological state interface](docs/HF_ORGANISM_N2_STATE_INTERFACE.md)
 - [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application

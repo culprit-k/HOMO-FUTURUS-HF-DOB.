@@ -129,3 +129,49 @@ def test_whole_organism_systems_endpoint_includes_brain_and_peripheral_systems()
             "digestive", "renal_urinary", "reproductive", "genetic_epigenetic"} <= ids
     assert payload["species_context"]["reference"] == "Homo sapiens"
     assert "not evolutionary predictions" in payload["species_context"]["warning"]
+
+
+def test_organism_state_schema_endpoint_lists_unit_aware_variables():
+    response = client.get("/api/organism/state-schema")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["variable_count"] >= 18
+    assert "heart_rate" in {item["variable_id"] for item in payload["variables"]}
+
+
+def test_organism_state_validation_endpoint_normalises_units_and_checks_provenance():
+    response = client.post("/api/organism/validate-state", json={
+        "organism_id": "synthetic-subject-001",
+        "species": "Homo sapiens",
+        "life_stage": "adult",
+        "time_s": 10,
+        "observations": [{
+            "variable_id": "heart_rate",
+            "value": 72,
+            "unit": "bpm",
+            "uncertainty": 1,
+            "evidence": "measured",
+            "measurement_method": "synthetic_fixture",
+            "time_s": 9,
+            "provenance": "synthetic test fixture"
+        }]
+    })
+    assert response.status_code == 200
+    assert response.json()["observations"][0]["value_si"] == 1.2
+
+    invalid = client.post("/api/organism/validate-state", json={
+        "organism_id": "synthetic-subject-001",
+        "species": "Homo sapiens",
+        "life_stage": "adult",
+        "time_s": 10,
+        "observations": [{
+            "variable_id": "heart_rate",
+            "value": 72,
+            "unit": "kg",
+            "evidence": "measured",
+            "measurement_method": "synthetic_fixture",
+            "time_s": 9,
+            "provenance": "synthetic test fixture"
+        }]
+    })
+    assert invalid.status_code == 422

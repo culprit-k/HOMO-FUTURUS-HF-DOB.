@@ -77,6 +77,18 @@ class UnitRegistry:
             UnitDefinition("cd/s", Dimension((0, 0, 0, 0, 0, 0, 1)) / TIME, 1.0),
             UnitDefinition("s^-1", DIMENSIONLESS / TIME, 1.0),
             UnitDefinition("J/s", POWER, 1.0),
+            UnitDefinition("mV", ENERGY / CHARGE, 1e-3),
+            UnitDefinition("V", ENERGY / CHARGE, 1.0),
+            UnitDefinition("mmHg", PRESSURE, 133.322387415),
+            UnitDefinition("bpm", frequency, 1.0 / 60.0),
+            UnitDefinition("breaths/min", frequency, 1.0 / 60.0),
+            UnitDefinition("L/min", volume / TIME, 1e-3 / 60.0),
+            UnitDefinition("mL/s", volume / TIME, 1e-6),
+            UnitDefinition("mL/min", volume / TIME, 1e-6 / 60.0),
+            UnitDefinition("mol/m3", AMOUNT / volume, 1.0),
+            UnitDefinition("mol/L", AMOUNT / volume, 1e3),
+            UnitDefinition("mmol/L", AMOUNT / volume, 1.0),
+            UnitDefinition("mmol/m3", AMOUNT / volume, 1e-3),
         )
 
     def register(self, definition: UnitDefinition) -> None:
