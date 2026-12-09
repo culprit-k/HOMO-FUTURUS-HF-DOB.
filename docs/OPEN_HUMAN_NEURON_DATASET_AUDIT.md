@@ -1,7 +1,7 @@
 # HF-NEURO N2 — Open Human Neuronal Electrophysiology Dataset Audit
 
 **Audit date:** 2026-12-09  
-**Status:** desk audit plus a successful single-asset NWB parsing pilot. One raw asset from DANDI:000636 was downloaded in an ephemeral GitHub Actions runner, inspected with PyNWB, checksummed, and removed after a de-identified aggregate report was produced. The Dandiset version remains DRAFT; this is a technical parsing pilot, not cohort validation.  
+**Status:** desk audit plus a successful single-asset NWB parsing pilot. Two raw assets from DANDI:000636 were downloaded in an ephemeral GitHub Actions runner, inspected with PyNWB, checksummed, and removed after a de-identified aggregate report was produced. The Dandiset version remains DRAFT; this is a technical parsing pilot, not cohort validation.  
 **Decision:** proceed to a controlled metadata-and-file audit, not yet to model fitting or a human-neuron validation claim.
 
 ## Scope and inclusion rules
@@ -20,13 +20,15 @@ Archive counts below are the DANDI landing-page metadata observed on the audit d
 - Modality: human neocortical interneuron Patch-seq; current-clamp and voltage-clamp; NWB.
 - Access/licence shown: DANDI OpenAccess; SPDX CC-BY-4.0.
 - Suitability: **leading pilot and primary-cohort candidate** because the archive describes human neocortical interneurons and reports a larger cell/subject inventory than the other candidates reviewed.
-- Pilot asset inspected: `sub-1000181910_ses-1000781418_icephys.nwb`; 32,647,457 bytes; asset UUID `b295a1cf-4148-417b-a8cf-76c09750d0d5`; SHA-256 `a817612a35b0809a31dace85829b8337a688f2f8e9898c952a164647c672bb6d`.
+- Pilot asset 1: 32,647,457 bytes; asset UUID `b295a1cf-4148-417b-a8cf-76c09750d0d5`; SHA-256 `a817612a35b0809a31dace85829b8337a688f2f8e9898c952a164647c672bb6d`.
+- Pilot asset 2: 29,321,423 bytes; asset UUID `7ca4662e-7916-4445-9b8d-486c40ed8f6a`; SHA-256 `8e9a5e8af26b4d0e2c02e55fc8f70c296838b1769047e399d551e4de96093a7f`.
 - Actual NWB format version: 2.3.0.
 - PyNWB inventory: 122 series — 51 current-clamp responses, 51 current-clamp stimuli, 10 voltage-clamp responses and 10 voltage-clamp stimuli.
 - Recording organisation: the modern `intracellular_recordings`, simultaneous, sequential, repetition and experimental-condition tables are absent in this file. A legacy/deprecated NWB `SweepTable` is present with 122 rows and 61 unique sweep groups. Using the table's series references (not just equal numeric labels), the parser confirms 51 current-clamp response/stimulus pairs (sweeps 4–54) and 10 voltage-clamp response/stimulus pairs (sweeps 0–3 and 55–60). Each paired group contains two series. The table-derived current-clamp pairs exactly match the series sweep-number cross-check; no mismatch flags were raised.
 - Unit scaling: the QC implementation applies `physical_value = stored_data × conversion + offset`. Current-clamp responses were declared in volts with conversion approximately 0.001; current-clamp stimuli were declared in amperes with conversion approximately 1e-12. Voltage-clamp responses used approximately 1e-12; voltage-clamp stimuli approximately 0.001. These factors were read from NWB metadata, not inferred from signal magnitude.
 - Bounded signal QC sampled 1,131,990 values across the 122 series (strided, at most 10,000 points per series). Every sampled value was finite. Across the sampled current-clamp response traces, the observed range was approximately −88.2 to +31.3 mV; sampled injected-current range approximately −200 to +400 pA. These are extrema of bounded strided samples, not full-resolution extrema or QC acceptance ranges.
-- Limitations/gaps: DANDI version is DRAFT; archive summary counts are not independently reconstructed cohort counts. One asset does not establish total usable cells, protocol compatibility across the cohort, donor independence, anatomical layer/cell subtype, access-resistance distributions, or quality eligibility. The legacy SweepTable is deprecated in newer NWB workflows; modern ICEphys tables must also be supported. The file remains marked `requires_manual_review`. Consent/ethics and permitted secondary-use scope still require source-document review.
+- Two-asset sample summary: 226 series; 113 unique sweep groups; 96 current-clamp pairs; 17 voltage-clamp pairs; 2 distinct archive-provided subject IDs. Both files use the legacy SweepTable; modern ICEphys tables were absent. No populated `electrode.cell_id` values were observed in either file, so a cell-level manifest cannot yet be built from these fields.
+- Limitations/gaps: DANDI version is DRAFT; archive summary counts are not independently reconstructed cohort counts. Two assets do not establish total usable cells, protocol compatibility across the cohort, donor independence, anatomical layer/cell subtype, access-resistance distributions, or quality eligibility. Both files remain marked `requires_manual_review`. Consent/ethics and permitted secondary-use scope still require source-document review.
 
 ### 2. DANDI:000228 — 20220330_AIBS_Patchseq_human
 
@@ -108,3 +110,6 @@ Archive counts below are the DANDI landing-page metadata observed on the audit d
 
 - [DANDI:000636 single-asset pilot report](../reports/HF_NEURO_DANDI_000636_PILOT_2026-12-09.md)
 - [Asset provenance manifest (CSV)](../data/provenance/hf_neuro_dandi_asset_manifest.csv)
+
+
+- [Two-asset pilot report](../reports/HF_NEURO_DANDI_000636_MULTI_ASSET_PILOT_2026-12-09.md)
