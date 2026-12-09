@@ -89,3 +89,13 @@ class PhysiologicalStateFrameRequest(BaseModel):
     observations: list[PhysiologicalObservationRequest] = Field(default_factory=list, max_length=500)
     sex_context: str | None = Field(default=None, max_length=80)
     environment_context: dict[str, str | float | int | bool] = Field(default_factory=dict)
+
+
+class RespiratoryGasExchangeRequest(BaseModel):
+    co2_production_ml_min_stpd: float = Field(default=200.0, gt=0.0, le=2000.0)
+    alveolar_ventilation_l_min_btps: float = Field(default=4.2, gt=0.0, le=100.0)
+    inspired_oxygen_fraction: float = Field(default=0.21, gt=0.0, le=1.0)
+    barometric_pressure_mmhg: float = Field(default=760.0, gt=47.0, le=900.0)
+    water_vapour_pressure_mmhg: float = Field(default=47.0, ge=0.0, le=100.0)
+    respiratory_quotient: float = Field(default=0.8, ge=0.5, le=1.5)
+    arterial_co2_partial_pressure_mmhg: float | None = Field(default=None, gt=0.0, le=300.0)
