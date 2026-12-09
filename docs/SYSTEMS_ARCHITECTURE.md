@@ -64,12 +64,12 @@ HF-NEURO is the first deep biological vertical, not the only domain in the progr
 
 Every exchanged variable needs an identifier, definition, numeric type, unit, SI dimension, reference frame, biological/physical and temporal scale, evidence class, source, uncertainty, sampling/coupling method and valid range.
 
-The initial universe ontology in `backend/universe/ontology.py` provides:
+The initial universe ontology and physics utilities in `backend/universe/` provide:
 - Extensible entity kinds, scale and domain tags.
 - Typed quantities with SI base-dimension vectors.
 - Entity and interaction provenance.
 - Basic parent/endpoint/timescale validation.
-- A JSON-compatible audit/export representation.
+- A JSON-compatible audit/export representation.\n- Explicit registered-unit conversion with uncertainty propagation.\n- A generic conservation residual check for declared external exchange.
 
 The API exposes the starter ontology at `GET /api/universe/ontology`. It is a small illustrative seed, not a comprehensive catalogue or universal simulator.
 
