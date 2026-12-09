@@ -74,6 +74,13 @@ The unit and conservation tools are foundational utilities, not universal physic
 - Added `GET /api/organism/coupling-schema`.
 - Feedback edges are represented, not executed; this is not yet an integrated physiological simulator.
 
+### HF-ORGANISM N4 — deterministic multi-rate scheduler
+- Added interval/phase-based process registration with explicit system ownership and read/write contracts.
+- Added deterministic multi-rate execution with immutable simultaneous snapshots and atomic output commits.
+- Added single-writer enforcement, unit/dimension validation, event logs and execution bounds.
+- Added synthetic fast/slow process benchmarks.
+- No organ-system equations, delay solver, adaptive integration or physiological validity are implied.
+
 ## Research documentation
 
 - [Dataset and simulator audit](docs/OPEN_HUMAN_NEURON_DATASET_AUDIT.md)
@@ -91,6 +98,7 @@ The unit and conservation tools are foundational utilities, not universal physic
 - [Whole-organism and future-human architecture](docs/HF_ORGANISM_N1_WHOLE_BODY_ARCHITECTURE.md)
 - [Physiological state interface](docs/HF_ORGANISM_N2_STATE_INTERFACE.md)
 - [Cross-system coupling contracts](docs/HF_ORGANISM_N3_COUPLING_CONTRACTS.md)
+- [Multi-rate scheduler](docs/HF_ORGANISM_N4_MULTIRATE_SCHEDULER.md)
 - [Validation and evidence policy](docs/VALIDATION_AND_EVIDENCE_POLICY.md)
 
 ## Run the web application

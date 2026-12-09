@@ -91,6 +91,14 @@
 - Added `GET /api/organism/coupling-schema`.
 - Remaining: multi-rate scheduler, interpolation/event execution, delay handling, feedback stability analysis and validated quantitative transfer functions.
 
+
+### 0.4k — Deterministic multi-rate process scheduler
+- Added interval/phase-based process registration with explicit read/write variable and system ownership contracts.
+- Added immutable snapshot semantics for simultaneous processes and atomic updates.
+- Added deterministic event logs, single-writer enforcement, dimensional validation and event limits.
+- Added synthetic fast/slow scheduler benchmarks.
+- Remaining: interpolation/stale-data policies, event queue, explicit delay handling, adaptive integration and coupled-system stability benchmarks.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Build respiratory, renal, endocrine, immune, digestive, metabolic, reproductive, musculoskeletal and other peripheral modules.
 - Integrate neural-autonomic, neuroendocrine, neuroimmune, sensory, gut-brain and brain–body couplings.
