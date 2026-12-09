@@ -4,8 +4,6 @@ Equation metadata is descriptive. It never evaluates symbolic strings or
 implies that a solver, parameter set or biological application is validated.
 """
 from dataclasses import dataclass
-from typing import Sequence
-
 from .ontology import Domain, EvidenceClass
 from .units import DEFAULT_UNITS, UnitRegistry
 
