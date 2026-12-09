@@ -67,3 +67,25 @@ class ConservationBalanceRequest(BaseModel):
     external_unit: str = Field(min_length=1, max_length=24)
     absolute_tolerance_si: float = Field(default=1e-9, ge=0.0)
     relative_tolerance: float = Field(default=1e-8, ge=0.0)
+
+
+class PhysiologicalObservationRequest(BaseModel):
+    variable_id: str = Field(min_length=1, max_length=100)
+    value: float
+    unit: str = Field(min_length=1, max_length=32)
+    uncertainty: float | None = Field(default=None, ge=0.0)
+    evidence: str = Field(min_length=1, max_length=40)
+    measurement_method: str = Field(min_length=1, max_length=160)
+    time_s: float = Field(ge=0.0)
+    provenance: str | None = Field(default=None, max_length=1000)
+    context: dict[str, str | float | int | bool] = Field(default_factory=dict)
+
+
+class PhysiologicalStateFrameRequest(BaseModel):
+    organism_id: str = Field(min_length=1, max_length=100)
+    species: str = Field(min_length=1, max_length=100)
+    life_stage: str = Field(min_length=1, max_length=80)
+    time_s: float = Field(ge=0.0)
+    observations: list[PhysiologicalObservationRequest] = Field(default_factory=list, max_length=500)
+    sex_context: str | None = Field(default=None, max_length=80)
+    environment_context: dict[str, str | float | int | bool] = Field(default_factory=dict)
