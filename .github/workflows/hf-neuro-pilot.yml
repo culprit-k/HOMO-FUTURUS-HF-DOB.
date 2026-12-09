@@ -176,15 +176,25 @@ jobs:
               path_session = path_match.group(1) if path_match else ""
               nwb_session = str(record.get("nwb", {}).get("session_id") or "").strip()
               rows = by_nwb_id.get(nwb_session, []) if nwb_session else []
+              specimens = {str(row.get("specimen_id_x") or "").strip() for row in rows if str(row.get("specimen_id_x") or "").strip()}
+              donors = {str(row.get("Donor") or "").strip() for row in rows if str(row.get("Donor") or "").strip()}
+              if not rows:
+                  match_status = "no_match"
+              elif len(specimens) == 1 and len(donors) == 1:
+                  match_status = "unique_after_duplicate_collapse" if len(rows) > 1 else "unique"
+              else:
+                  match_status = "ambiguous"
               records.append({
                   "asset_id": asset_id,
                   "nwb_version": record["nwb"].get("version"),
                   "path_session_token_present": bool(path_session),
                   "path_token_equals_nwb_session_id": bool(path_session and path_session == nwb_session),
                   "allen_nwb_id_match_count": len(rows),
-                  "allen_match_status": "no_match" if not rows else ("unique" if len(rows) == 1 else "ambiguous"),
-                  "matched_specimen_count": len({str(row.get("specimen_id_x") or "").strip() for row in rows if str(row.get("specimen_id_x") or "").strip()}),
-                  "matched_donor_count": len({str(row.get("Donor") or "").strip() for row in rows if str(row.get("Donor") or "").strip()}),
+                  "allen_match_status": match_status,
+                  "allen_metadata_rows_for_session": len(rows),
+                  "duplicate_metadata_rows_collapsed": len(rows) > 1 and len(specimens) == 1 and len(donors) == 1,
+                  "matched_specimen_count": len(specimens),
+                  "matched_donor_count": len(donors),
                   "matched_rows_has_ephys_true": sum(str(row.get("Has_ephys") or "").strip().lower() == "true" for row in rows),
                   "series_count": len(record["series"]),
                   "sweep_group_count": record.get("icephys_tables", {}).get("sweep_table", {}).get("unique_sweep_count"),
