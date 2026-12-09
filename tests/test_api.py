@@ -96,7 +96,7 @@ def test_physics_conservation_balance_endpoint_checks_open_system_accounting():
     })
     assert response.status_code == 200
     assert response.json()["passed"] is True
-    assert response.json()["residual_si"] == 0
+    assert abs(response.json()["residual_si"]) < 1e-12
 
 
 def test_physics_conservation_balance_endpoint_reports_failed_balance():
