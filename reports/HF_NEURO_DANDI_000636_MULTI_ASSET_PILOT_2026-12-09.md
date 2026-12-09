@@ -90,6 +90,13 @@ This is a verified crosswalk for two assets, not a complete Dandiset cell/donor 
 - Empty automatic QC flag lists do not equal manual QC approval; both files remain `requires_manual_review`.
 - Consent/ethics and permitted secondary-use scope require source-document review before wider analysis.
 
+## Persistent manifests
+
+- [Asset-level provenance and QC manifest](../data/provenance/hf_neuro_dandi_asset_manifest.csv)
+- [Pseudonymised cell/donor crosswalk manifest](../data/provenance/hf_neuro_dandi_cell_donor_manifest.csv)
+
+The labels `participant_001/002`, `cell_001/002` and `donor_001/002` are ordinal pseudonyms for this two-asset sample. They are not original identifiers and may be regenerated when the cohort is expanded. No age, sex, disease category, donor code, specimen ID, cell name or raw electrophysiology feature values are committed.
+
 ## Next gates
 
 1. Verify a stable published DANDI version and source publication/protocol terms.
