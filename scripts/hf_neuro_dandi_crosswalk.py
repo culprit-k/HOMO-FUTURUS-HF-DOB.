@@ -164,9 +164,25 @@ def build_crosswalk(
         })
 
     nwb_rows = [row for row in provisional if row["is_nwb"]]
+    matched_nwb_rows = [row for row in nwb_rows if row["match_status"] == "matched"]
     status_counts: dict[str, int] = defaultdict(int)
     for row in nwb_rows:
         status_counts[row["match_status"]] += 1
+    has_ephys_true_specimens = {
+        row["specimen_id"] for row in matched_nwb_rows if row["has_ephys"] is True
+    }
+    has_ephys_false_specimens = {
+        row["specimen_id"] for row in matched_nwb_rows if row["has_ephys"] is False
+    }
+    has_ephys_true_donors = {
+        row["donor_id"] for row in matched_nwb_rows if row["has_ephys"] is True
+    }
+    has_ephys_false_donors = {
+        row["donor_id"] for row in matched_nwb_rows if row["has_ephys"] is False
+    }
+    has_ephys_true_subjects = {
+        row["subject_token"] for row in matched_nwb_rows if row["has_ephys"] is True and row["subject_token"]
+    }
 
     metadata_specimens = {
         (row.get("specimen_id_x") or "").strip()
@@ -207,6 +223,13 @@ def build_crosswalk(
         ),
         "nwb_assets_ambiguous": status_counts.get("ambiguous_nwb_id_match", 0),
         "nwb_assets_with_incomplete_metadata": status_counts.get("matched_incomplete_metadata", 0),
+        "matched_assets_has_ephys_true": sum(row["has_ephys"] is True for row in matched_nwb_rows),
+        "matched_assets_has_ephys_false": sum(row["has_ephys"] is False for row in matched_nwb_rows),
+        "unique_cells_has_ephys_true": len(has_ephys_true_specimens),
+        "unique_cells_has_ephys_false": len(has_ephys_false_specimens),
+        "unique_donors_has_ephys_true": len(has_ephys_true_donors),
+        "unique_donors_has_ephys_false": len(has_ephys_false_donors),
+        "unique_subject_folders_has_ephys_true": len(has_ephys_true_subjects),
         "unique_subject_folders_observed": len(subject_values),
         "unique_subject_folders_matched": len(matched_subject_values),
         "unique_cell_specimens_matched": len(cell_values),
