@@ -99,6 +99,15 @@
 - Added synthetic fast/slow scheduler benchmarks.
 - Remaining: interpolation/stale-data policies, event queue, explicit delay handling, adaptive integration and coupled-system stability benchmarks.
 
+
+### 0.5a — HF-ORGANISM N5 evidence and model-selection audit
+- Audited candidate cardiovascular 0D/1D, integrated cardiorespiratory, respiratory gas-exchange and renal transport model families.
+- Recorded CellML/Physiome and HumMod as model-discovery/comparison resources; reuse requires per-model rights and provenance review.
+- Documented MIMIC-IV credentialing/DUA constraints and the distinction between observational datasets and mechanistic equation sources.
+- Defined an equation/parameter registry gate, independent component benchmarks, uncertainty analysis and coupled-system validation ladder.
+- No new physiological equation or clinical dataset has been enabled or ingested.
+- Next: add sourced respiratory state variables and implement a minimal analytic gas-exchange reference component with explicit assumptions and unit tests.
+
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Build respiratory, renal, endocrine, immune, digestive, metabolic, reproductive, musculoskeletal and other peripheral modules.
 - Integrate neural-autonomic, neuroendocrine, neuroimmune, sensory, gut-brain and brain–body couplings.
