@@ -273,3 +273,4 @@ def test_nwb_audit_summarises_intracellular_recording_tables(tmp_path):
     assert table["dataframe_row_count"] == 3
     assert table["column_names"] == ["electrode", "stimulus", "response"]
     assert result["icephys_tables"]["icephys_simultaneous_recordings"]["present"] is False
+    assert result["icephys_tables"]["sweep_table"]["present"] is False
