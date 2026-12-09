@@ -235,6 +235,12 @@ def build_reference_state_registry() -> PhysiologicalStateRegistry:
             ("respiratory",), ("inspired_gas",), Domain.PHYSIOLOGY, TemporalScale.SECONDS, "ratio"),
         PhysiologicalVariable("respiratory_quotient", "Respiratory quotient", "1", DIMENSIONLESS,
             ("respiratory", "metabolic_adipose"), ("whole_organism",), Domain.PHYSIOLOGY, TemporalScale.MINUTES, "ratio"),
+        PhysiologicalVariable("renal_plasma_flow", "Renal plasma flow", "L/min", FLOW,
+            ("renal_urinary", "cardiovascular"), ("renal_circulation",), Domain.PHYSIOLOGY, TemporalScale.SECONDS, "rate"),
+        PhysiologicalVariable("filtration_fraction", "Renal filtration fraction", "1", DIMENSIONLESS,
+            ("renal_urinary",), ("glomerular_circulation",), Domain.PHYSIOLOGY, TemporalScale.MINUTES, "ratio"),
+        PhysiologicalVariable("urine_sodium_concentration", "Urinary sodium concentration", "mmol/L", CONCENTRATION,
+            ("renal_urinary",), ("urine",), Domain.PHYSIOLOGY, TemporalScale.MINUTES),
     )
     for variable in variables:
         registry.add_variable(variable)
