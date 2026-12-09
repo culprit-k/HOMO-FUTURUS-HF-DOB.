@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/hf-neuro-pilot.yml"
+      - "docs/HF_NEURO_NWB_INGESTION_QC.md"
 
 permissions:
   contents: read
