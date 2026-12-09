@@ -298,8 +298,8 @@ def test_nwb_audit_uses_sweep_table_series_references(tmp_path):
 
     class SweepNWB:
         subject = Subject()
-        acquisition = {}
-        stimulus = {}
+        acquisition = {"response": CurrentClampSeries()}
+        stimulus = {"stimulus": CurrentClampStimulusSeries()}
         sweep_table = FakeSweepTable()
 
     @contextmanager
@@ -312,3 +312,5 @@ def test_nwb_audit_uses_sweep_table_series_references(tmp_path):
     assert table["unique_sweep_count"] == 2
     assert table["current_clamp_paired_sweep_numbers"] == [1]
     assert table["voltage_clamp_paired_sweep_numbers"] == []
+    assert result["summary"]["sweep_table_current_clamp_paired_sweep_ids"] == [1]
+    assert "SWEEP_TABLE_AND_SERIES_SWEEP_NUMBERS_DISAGREE" not in result["qc"]["flags"]
