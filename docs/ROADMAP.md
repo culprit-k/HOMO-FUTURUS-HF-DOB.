@@ -48,7 +48,7 @@
 - Added SI base-dimension algebra, typed quantities, evidence/provenance requirements and registry validation.
 - Added API endpoint `GET /api/universe/ontology`.
 - Added explicit coverage map for mathematics, physics, chemistry, thermodynamics, biology, genetics, neuroscience, physiology, ecology, Earth science, astronomy/cosmology and AI.
-- Remaining: general unit conversion, relation semantics beyond the starter parent field, equation/solver registry, conservation residual engine, and cross-scale coupling scheduler.
+- Remaining: affine unit conversions, richer typed relation semantics beyond the starter parent field, equation/solver registry, domain-specific balance laws and automated flux extraction, and cross-scale coupling scheduler.
 
 ## 0.5 — Whole-body physiology and multiscale coupling
 - Respiratory, renal, endocrine, immune, digestive and metabolic subsystems.
