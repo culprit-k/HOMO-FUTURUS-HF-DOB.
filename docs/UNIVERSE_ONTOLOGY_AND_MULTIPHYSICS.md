@@ -87,10 +87,12 @@ No AI output is promoted to a biological fact without independent evidence.
 
 ## Software status and next gates
 
-Implemented in `backend/universe/ontology.py`:
+Implemented in `backend/universe/ontology.py`, `units.py` and `conservation.py`:
 - Open-world entity and interaction registry.
 - Multiscale and multidisciplinary tags.
 - SI base-dimension algebra and typed quantities.
+- Explicit registered-unit conversion with uncertainty propagation.
+- Generic conservation residual evaluation for declared signed external exchange.
 - Provenance requirements for measured, literature-derived and calibrated records.
 - Endpoint, parent, duplicate-ID and interaction-timescale validation.
 - JSON-compatible audit/export representation.
