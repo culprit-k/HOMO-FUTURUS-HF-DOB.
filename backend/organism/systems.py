@@ -66,7 +66,14 @@ class OrganismSystemRegistry:
             raise ValueError("coupling mechanism and key variables are required")
         self.couplings[coupling.coupling_id] = coupling
 
+    def validate(self) -> None:
+        for system in self.systems.values():
+            missing = set(system.coupling_ids) - self.couplings.keys()
+            if missing:
+                raise ValueError(f"Unknown coupling IDs for {system.system_id}: {sorted(missing)}")
+
     def audit(self) -> dict[str, object]:
+        self.validate()
         return {
             "system_count": len(self.systems),
             "coupling_count": len(self.couplings),
@@ -84,6 +91,7 @@ class OrganismSystemRegistry:
                 "comparative_context": "other extant and extinct organisms where justified by data",
                 "future_context": "conditional hypothetical descendant or engineered scenarios",
                 "warning": "Future traits are hypotheses or design scenarios, not evolutionary predictions.",
+                "research_policy": "separate observed human variation, comparative evidence, engineered proposals and speculative scenarios; do not infer inevitability or fitness from a hypothetical trait",
             },
             "systems": [
                 {
