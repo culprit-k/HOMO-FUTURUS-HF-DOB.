@@ -102,3 +102,9 @@ Archive counts below are the DANDI landing-page metadata observed on the audit d
 - NEURON — https://www.neuronsimulator.org/ ; https://github.com/neuronsimulator/nrn
 - Arbor — https://docs.arbor-sim.org/ ; https://github.com/arbor-sim/arbor
 - Brian2 — https://brian2.readthedocs.io/ ; https://github.com/brian-team/brian2
+
+
+## Versioned pilot outputs
+
+- [DANDI:000636 single-asset pilot report](../reports/HF_NEURO_DANDI_000636_PILOT_2026-12-09.md)
+- [Asset provenance manifest (CSV)](../data/provenance/hf_neuro_dandi_asset_manifest.csv)
