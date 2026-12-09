@@ -42,16 +42,24 @@ def test_sampling_rate_audit_counts_expected_out_of_spec_mixed_and_missing(tmp_p
     assert result["raw_signal_values_exported"] is False
 
 
-def test_sampling_rate_audit_deduplicates_same_asset_across_reports(tmp_path):
+def test_sampling_rate_audit_deduplicates_identical_asset_records(tmp_path):
     first, second = tmp_path / "one.json", tmp_path / "two.json"
     write_collection(first, [record("same", [50000.0])])
-    write_collection(second, [record("same", [200000.0])])
+    write_collection(second, [record("same", [50000.0])])
 
     result = build_report([first, second])
 
     assert result["unique_assets_audited"] == 1
-    assert result["asset_rate_distribution"] == {"200000": 1}
-    assert result["assets_with_any_out_of_spec_rate"] == 1
+    assert result["asset_rate_distribution"] == {"50000": 1}
+
+
+def test_sampling_rate_audit_rejects_conflicting_duplicate_asset_records(tmp_path):
+    first, second = tmp_path / "one.json", tmp_path / "two.json"
+    write_collection(first, [record("same", [50000.0])])
+    write_collection(second, [record("same", [200000.0])])
+
+    with pytest.raises(ValueError, match="conflicting audit records"):
+        build_report([first, second])
 
 
 def test_sampling_rate_audit_rejects_invalid_expected_rate(tmp_path):
