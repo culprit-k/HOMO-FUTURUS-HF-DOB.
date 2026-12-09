@@ -26,21 +26,20 @@ jobs:
       - name: Install audit dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-neurodata.txt dandi
+          pip install -r requirements-neurodata.txt
 
       - name: Download one version-pinned public NWB asset
         env:
-          ASSET_URL: https://api.dandiarchive.org/api/assets/b295a1cf-4148-417b-a8cf-76c09750d0d5/download?content_disposition=inline
+          S3_URL: https://dandiarchive.s3.amazonaws.com/blobs/720/14c/72014cd8-8f33-4a02-9004-68d9a882765c
         run: |
           mkdir -p /tmp/hf-neuro-data reports
-          dandi download "$ASSET_URL" --output-dir /tmp/hf-neuro-data
-          find /tmp/hf-neuro-data -type f -name "*.nwb" -print
+          curl --fail --location --retry 3 --retry-all-errors "$S3_URL" --output /tmp/hf-neuro-data/pilot.nwb
+          test "$(stat -c%s /tmp/hf-neuro-data/pilot.nwb)" -gt 1000000
+          file /tmp/hf-neuro-data/pilot.nwb
 
       - name: Inspect NWB metadata and bounded signal samples
         run: |
-          mapfile -t NWB_FILES < <(find /tmp/hf-neuro-data -type f -name "*.nwb" | sort)
-          test "${#NWB_FILES[@]}" -eq 1
-          python scripts/hf_neuro_nwb_audit.py "${NWB_FILES[0]}" \
+          python scripts/hf_neuro_nwb_audit.py /tmp/hf-neuro-data/pilot.nwb \
             --dandiset-id 000636 \
             --version 0.241120.0510 \
             --version-doi https://doi.org/10.48324/dandi.000636/0.241120.0510 \
