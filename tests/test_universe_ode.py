@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from backend.universe.ontology import AMOUNT, LENGTH, Quantity, TIME
+from backend.universe.ontology import AMOUNT, LENGTH, MASS, Quantity, TIME
 from backend.universe.ode import StateVariable, integrate_rk4
 
 
@@ -36,7 +36,7 @@ def test_rk4_rejects_derivative_with_wrong_dimension():
     with pytest.raises(ValueError, match="derivative dimension"):
         integrate_rk4(
             (StateVariable("position", Quantity(1.0, "m", LENGTH)),),
-            lambda t, y: (Quantity(1.0, "kg/s", AMOUNT / TIME),),
+            lambda t, y: (Quantity(1.0, "kg/s", MASS / TIME),),
             duration_s=1.0, dt_s=0.1,
         )
 
