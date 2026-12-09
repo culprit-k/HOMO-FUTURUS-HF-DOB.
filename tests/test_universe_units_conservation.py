@@ -1,6 +1,6 @@
 import pytest
 
-from backend.universe.ontology import ENERGY, LENGTH, Quantity
+from backend.universe.ontology import LENGTH, Quantity
 from backend.universe.units import DEFAULT_UNITS, UnitDefinition, UnitRegistry
 from backend.universe.conservation import evaluate_conservation_balance
 
@@ -35,7 +35,7 @@ def test_unit_registry_rejects_duplicate_and_nonpositive_units():
 
 def test_conservation_balance_accepts_mixed_units_and_detects_residual():
     result = evaluate_conservation_balance(
-        Quantity(1, "kg", LENGTH ** 0 * ENERGY / ENERGY * LENGTH ** 0) if False else Quantity(1, "kg", DEFAULT_UNITS.definition("kg").dimension),
+        Quantity(1, "kg", DEFAULT_UNITS.definition("kg").dimension),
         Quantity(1200, "g", DEFAULT_UNITS.definition("g").dimension),
         Quantity(0.2, "kg", DEFAULT_UNITS.definition("kg").dimension),
     )
