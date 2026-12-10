@@ -37,6 +37,16 @@
 - Completed: sampling-rate audit reports 625 assets at 50 kHz only, 78 at 200 kHz only, one mixed 25/50 kHz, one mixed 50/200 kHz, and one unresolved. This requires protocol review; it is not an automatic exclusion.
 - Open: confirm dataset version/release status and reuse terms with maintainers; manually adjudicate the sampling-rate/protocol differences and unmatched assets.
 
+### 0.4c.2 — HF-NEURO N2.2 dataset/simulator decision update (2026-12-10)
+- Added DANDI:000023 human cortical Patch-seq as a high-priority alternative pilot (318 files, 56 subjects in archive metadata; reviewed version remains DRAFT).
+- Explicitly excluded DANDI:000108 from electrophysiology because its current metadata describes human-brain light-sheet imaging, not ephys.
+- Reaffirmed DANDI:000636 as the technically inspected pilot while preserving unresolved cohort count and donor-crosswalk discrepancies.
+- Re-audited NEURON, Arbor and Brian2 roles/licences; no simulator dependency added.
+- Froze operational benchmark gates for version pinning, human-data reuse review, cell/donor identity, protocol QC, donor-grouped splits, features, metrics and interpretation.
+- No new model/data code was scientifically justified; preserve the existing tested NWB tooling.
+- Report: [N2.2 dataset and simulator decision](HF_NEURO_N2_2_DATASET_SIMULATOR_DECISION_2026-12-10.md).
+- Remaining blocker: both leading DANDI versions are DRAFT; reuse/ethics review, cohort reconciliation and protocol-specific manual QC remain incomplete.
+
 ### 0.4d — Human neuronal benchmark (blocked)
 - Reproduce core electrophysiology features independently (e.g. IPFX) with explicit protocol handling.
 - Implement passive and reduced baselines, then detailed human-cell models only where morphology and channel parameters are sourced.
