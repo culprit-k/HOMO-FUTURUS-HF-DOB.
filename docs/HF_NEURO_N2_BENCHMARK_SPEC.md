@@ -138,3 +138,10 @@ Each experiment must record:
 - NWB — https://www.nwb.org/
 - NEURON — https://www.neuronsimulator.org/
 - Allen Cell Types — https://celltypes.brain-map.org/
+
+
+## N2.2 decision addendum (2026-12-10)
+
+See [HF-NEURO N2.2 dataset and simulator decision update](HF_NEURO_N2_2_DATASET_SIMULATOR_DECISION_2026-12-10.md) for the versioned dataset comparison, simulator licence/role audit and operational freeze. DANDI:000023 is added as a high-priority human cortical Patch-seq candidate; DANDI:000108 is explicitly excluded from electrophysiology because it is imaging-only. DANDI:000636 remains the technically inspected pilot, but its cohort reconciliation gaps remain open.
+
+No human-cell model fitting is authorised by this addendum. The reviewed DANDI:000023 and DANDI:000636 versions are DRAFT, and source-document reuse review, donor overlap, full identity reconciliation and protocol-specific manual QC remain prerequisites. The benchmark must stop if any of those gates cannot be satisfied. No cognition, consciousness, whole-brain or clinical claim is in scope.
